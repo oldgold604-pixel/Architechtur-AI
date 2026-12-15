@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060913" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>CodeArchitect AI — Principal Software Architect Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #060913; --bg-surface: #0F172A; --bg-elevated: #162038; --bg-dock: #090D16;
+      --bg-user-bubble: #1E293B; --text-primary: #F8FAFC; --text-secondary: #94A3B8; --text-muted: #64748B;
+      --border-subtle: rgba(148, 163, 184, 0.16); --accent-gold: #F59E0B; --accent-blue: #38BDF8;
+      --accent-emerald: #10B981; --code-bg: #070B14; --code-header: #0E1525;
+    }
+    html[data-theme="light"] {
+      --bg-main: #F8FAFC; --bg-surface: #FFFFFF; --bg-elevated: #F1F5F9; --bg-dock: #FFFFFF;
+      --bg-user-bubble: #E2E8F0; --text-primary: #0F172A; --text-secondary: #475569; --text-muted: #64748B;
+      --border-subtle: rgba(15, 23, 42, 0.12); --accent-gold: #D97706; --accent-blue: #0284C7;
+      --accent-emerald: #059669; --code-bg: #0F172A; --code-header: #1E293B;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-main); color: var(--text-primary); }
+    .font-royal { font-family: "Cinzel", Georgia, serif; }
+    .font-mono-code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #topHeader { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; overflow: hidden; position: sticky; top: 0; z-index: 30; background-color: var(--bg-main); border-bottom: 1px solid var(--border-subtle); }
+    #headerLeft, #headerRight { display: flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap; }
+    #drawerBtn { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); cursor: pointer; }
+    #brandLogo { font-size: 13px; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; letter-spacing: -0.02em; flex-shrink: 0; }
+    #apiStatusPill { padding: 4px 7px; font-size: 10.5px; font-weight: 700; border-radius: 9999px; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
+    #engineSelect { height: 30px; max-width: 84px; padding: 0 5px; font-size: 10.5px; font-weight: 700; border-radius: 9999px; border: 1px solid var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-primary); outline: none; flex-shrink: 0; white-space: nowrap; }
+    .header-icon-btn { width: 30px; height: 30px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 13px; border: 1px solid var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-primary); flex-shrink: 0; cursor: pointer; }
+    #chatScrollArea { height: calc(100dvh - 52px); overflow-y: auto; overflow-x: hidden; padding-bottom: 205px !important; scroll-behavior: smooth; }
+    #bottomDock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background-color: var(--bg-dock); border-top: 1px solid var(--border-subtle); box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.35); padding-bottom: env(safe-area-inset-bottom, 6px); }
+    .offscreen-picker { position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .royal-card { background: linear-gradient(145deg, rgba(245, 158, 11, 0.13), rgba(15, 23, 42, 0.88)); border: 1.5px solid rgba(245, 158, 11, 0.55); box-shadow: 0 8px 28px rgba(245, 158, 11, 0.12); }
+    html[data-theme="light"] .royal-card { background: linear-gradient(145deg, rgba(254, 243, 199, 0.92), rgba(255, 255, 255, 0.98)); border: 1.5px solid rgba(217, 119, 6, 0.5); }
+    .cyber-law-card { background: linear-gradient(145deg, rgba(153, 27, 27, 0.28), rgba(69, 10, 10, 0.48)); border: 1.25px solid rgba(248, 113, 113, 0.45); color: #FECACA; }
+    html[data-theme="light"] .cyber-law-card { background: linear-gradient(145deg, #FEF2F2, #FEE2E2); border: 1.25px solid #F87171; color: #7F1D1D; }
+    @keyframes pulseBounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; } 40% { transform: scale(1.1); opacity: 1; } }
+    .typing-dot { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background-color: #38BDF8; animation: pulseBounce 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body>
+  <div id="diagBanner" class="hidden fixed top-14 left-2 right-2 z-50 rounded-xl bg-red-950/95 border border-red-400 text-red-100 px-3 py-2 text-xs shadow-2xl flex items-center justify-between gap-2">
+    <span id="diagText" class="font-mono-code break-all"></span>
+    <button type="button" id="closeDiagBtn" class="px-2 py-1 rounded-lg bg-red-800 text-white font-bold shrink-0">✕</button>
+  </div>
+  <div id="toastPill" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-amber-400/50 text-amber-200 text-xs font-semibold shadow-xl whitespace-nowrap"></div>
+
+  <input id="photoPickerInput" class="offscreen-picker" type="file" accept="image/*" multiple />
+  <input id="videoPickerInput" class="offscreen-picker" type="file" accept="video/*,.mp4,.mkv,.webm,.mov,.3gp" multiple />
+
+  <header id="topHeader">
+    <div id="headerLeft">
+      <button type="button" id="drawerBtn" aria-label="Menu">≡</button>
+      <span id="brandLogo">
+        <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-code font-extrabold text-[10.5px]">&lt;/&gt;</span>
+        <span>Code<span class="text-amber-400">AI</span></span>
+      </span>
+    </div>
+    <div id="headerRight">
+      <button type="button" id="apiStatusPill" class="border border-amber-400/50 bg-amber-500/15 text-amber-300">🔌 API</button>
+      <select id="engineSelect" aria-label="AI Engine">
+        <option value="auto">⚡ Auto</option>
+        <option value="gemini">Gemini 2.5</option>
+        <option value="groq">Groq Fast</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="claude">Claude 4</option>
+      </select>
+      <button type="button" id="newChatBtn" class="header-icon-btn" title="New Chat">✎</button>
+      <button type="button" id="themeToggleBtn" class="header-icon-btn" title="Toggle Theme">☀️</button>
+    </div>
+  </header>
+
+  <main id="chatScrollArea" class="px-3 sm:px-6 pt-3">
+    <div class="max-w-3xl mx-auto">
+      <section id="welcomeScreen" class="py-2 space-y-3.5">
+        <div class="royal-card rounded-2xl p-3.5 text-center space-y-1">
+          <div class="text-[10px] font-bold tracking-widest uppercase text-amber-400">👑 CRAFTED &amp; DEVELOPED BY 👑</div>
+          <h2 class="font-royal text-lg sm:text-2xl font-extrabold tracking-wide text-amber-300">SHAIKH SHAHBAZ</h2>
+          <p class="text-[11px] font-medium" style="color: var(--text-secondary);">Principal Software Architect • <span class="text-sky-400 font-semibold">CodeArchitect AI</span></p>
+        </div>
+        <div class="text-center space-y-1 px-1">
+          <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight">Kya plan, audit ya build karna hai, <span class="text-sky-400">Architect?</span></h1>
+          <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">Pehle baat samjhein &amp; 3 solutions compare karein (<span class="text-emerald-400 font-semibold">💬 Plan First</span>), aur approve karte hi 65K-Token Zero-Truncation Code, Live Sandbox Auto-Debugger &amp; clean 2,047 A–Z Lexicon paayein.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button type="button" data-prompt="Mujhe ek modern Full-Stack Login, OTP verification aur KPI Analytics Dashboard web app banana hai. Pehle 3 best architecture options samjhao." class="starter-card text-left p-3 rounded-2xl border transition hover:border-amber-400/60" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <div class="text-xs font-bold text-amber-400">🔐 Full-Stack Auth + Dashboard</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Login, OTP, SHA-256 security &amp; live KPI dashboard</div>
+          </button>
+          <button type="button" data-prompt="Mujhe MetaTrader 5 ke liye XAUUSD Gold Breakout + ATR Trailing Stop Expert Advisor (.mq5) banana hai. Pehle strategy aur risk parameters discuss karein." class="starter-card text-left p-3 rounded-2xl border transition hover:border-sky-400/60" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <div class="text-xs font-bold text-sky-400">📈 MQL5 Gold Breakout EA</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">XAUUSD range breakout + ATR trailing stop (.mq5)</div>
+          </button>
+          <button type="button" data-prompt="Ek high-level Python Async API Worker & Network Diagnostics CLI tool design karna hai. Pehle 3 architectural approaches batao." class="starter-card text-left p-3 rounded-2xl border transition hover:border-emerald-400/60" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <div class="text-xs font-bold text-emerald-400">🐍 Python Automation &amp; API</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Async API worker, diagnostics &amp; CLI runner</div>
+          </button>
+          <button type="button" data-prompt="Mere clean 2,047 A-Z Lexicon words ka use karke ek offline interactive Smart Word Explorer, Flashcard aur Passphrase Strength Analyzer app banao." class="starter-card text-left p-3 rounded-2xl border transition hover:border-purple-400/60" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+            <div class="text-xs font-bold text-purple-400">📚 2,047-Word Lexicon Studio</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Build an offline app using your clean 2,047 A–Z words</div>
+          </button>
+        </div>
+      </section>
+      <div id="chatMessages" class="space-y-4"></div>
+    </div>
+  </main>
+
+  <footer id="bottomDock" class="px-2.5 sm:px-4 pt-2 pb-1.5">
+    <div class="max-w-3xl mx-auto space-y-1.5">
+      <div id="mediaPreviewStrip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <label for="photoPickerInput" class="cursor-pointer shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-300 flex items-center gap-1">📷 <span>Photo</span></label>
+        <label for="videoPickerInput" class="cursor-pointer shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-sky-500/40 bg-sky-500/15 text-sky-300 flex items-center gap-1">🎬 <span>Video</span></label>
+        <button type="button" id="planFirstChip" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-emerald-500/50 bg-emerald-500/20 text-emerald-300 flex items-center gap-1">💬 Plan First</button>
+        <button type="button" id="architectChip" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-pink-500/40 bg-pink-500/15 text-pink-300 flex items-center gap-1">🧠 Architect Plan</button>
+        <button type="button" id="multiFileChip" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-500/40 bg-slate-500/15 text-slate-300 flex items-center gap-1">📦 Multi-File</button>
+      </div>
+      <div class="flex items-end gap-2 rounded-3xl px-3 py-1.5 border shadow-lg" style="background-color: var(--bg-surface); border-color: rgba(56, 189, 248, 0.35);">
+        <button type="button" id="openLexPlusBtn" title="Browse 2,047 A-Z Lexicon" class="w-8 h-8 rounded-full flex items-center justify-center text-lg font-bold shrink-0 hover:bg-slate-700/40" style="color: var(--text-secondary);">+</button>
+        <textarea id="promptInput" rows="1" placeholder="Baat karein ya idea batayein..." class="w-full bg-transparent border-0 outline-none resize-none text-sm leading-5 py-1.5 max-h-28" style="color: var(--text-primary);"></textarea>
+        <button type="button" id="voiceBtn" title="Voice Input" class="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 hover:bg-slate-700/40 text-sky-400">🎙️</button>
+        <button type="button" id="sendBtn" title="Send Message" class="w-9 h-9 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-extrabold text-base flex items-center justify-center shrink-0 shadow-md transition cursor-pointer">↑</button>
+      </div>
+      <div class="text-center text-[10px] tracking-wide truncate" style="color: var(--text-muted);">
+        IT Act 2000 &amp; BNS Protected • Crafted by <span class="text-amber-400 font-bold">SHAIKH SHAHBAZ</span> • Inspired by Dr. Mariya Anjum
+      </div>
+    </div>
+  </footer>
+
+  <!-- Side Drawer -->
+  <div id="sideDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/65"></div>
+  <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[86vw] -translate-x-full transition-transform duration-200 border-r flex flex-col" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+    <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
+      <div><div class="font-bold text-sm">CodeArchitect <span class="text-amber-400">AI</span></div><div class="text-[11px]" style="color: var(--text-muted);">Principal Studio • Shaikh Shahbaz</div></div>
+      <button type="button" id="closeDrawerBtn" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-slate-800/60 text-slate-200">✕</button>
+    </div>
+    <div class="p-3 space-y-2 border-b" style="border-color: var(--border-subtle);">
+      <button type="button" id="drawerNewChatBtn" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow">✎ New Architect Session</button>
+      <button type="button" id="drawerApiBtn" class="w-full py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between" style="background-color: var(--bg-elevated); border-color: var(--border-subtle);"><span>🔌 API &amp; Server Status</span><span id="drawerConnBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Ready</span></button>
+      <button type="button" id="drawerLexBtn" class="w-full py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between" style="background-color: var(--bg-elevated); border-color: var(--border-subtle);"><span>📚 A–Z Lexicon (<span id="drawerLexCount">2,047</span>)</span><span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">Clean</span></button>
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl border text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle);">
+        <span class="font-semibold">🌐 Language</span>
+        <select id="langSelect" class="bg-transparent font-bold text-amber-400 outline-none">
+          <option value="Hinglish">Hinglish</option><option value="Hindi">Hindi</option><option value="English">English</option><option value="Marathi">Marathi</option><option value="Urdu">Urdu</option>
+        </select>
+      </div>
+    </div>
+    <div class="px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Saved Conversations</div>
+    <div id="savedSessionsList" class="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5"></div>
+    <div class="p-3 border-t text-[11px] text-center" style="border-color: var(--border-subtle); color: var(--text-muted);">👑 SHAIKH SHAHBAZ • Inspired by Dr. Mariya Anjum</div>
+  </aside>
+
+  <!-- API Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+    <div class="w-full max-w-lg max-h-[90dvh] rounded-2xl border flex flex-col overflow-hidden shadow-2xl" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+      <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
+        <h3 class="font-bold text-sm">🔌 API &amp; Server Quick-Connect</h3>
+        <button type="button" id="closeSettingsBtn" class="w-8 h-8 rounded-lg bg-slate-800/70 text-slate-200 text-xs">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-200 leading-relaxed">
+          <strong>Render Backend Ready:</strong> Agar aapne Render Environment Variables mein <code>GEMINI_API_KEY</code> ya <code>GROQ_API_KEY</code> daali hai, toh yahan kuch daalne ki zarurat nahi — app seedha server se live chalega! Chahein toh neeche backup keys bhi save kar sakte hain.
+        </div>
+        <div><label class="block font-semibold mb-1">Google Gemini API Key (AIzaSy...)</label><input id="cfgGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border outline-none font-mono-code text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);" /></div>
+        <div><label class="block font-semibold mb-1">Groq API Key (gsk_...)</label><input id="cfgGroqKey" type="password" placeholder="gsk_..." class="w-full px-3 py-2 rounded-xl border outline-none font-mono-code text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);" /></div>
+        <div><label class="block font-semibold mb-1">OpenRouter API Key (sk-or-v1-...)</label><input id="cfgOpenRouterKey" type="password" placeholder="sk-or-v1-..." class="w-full px-3 py-2 rounded-xl border outline-none font-mono-code text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);" /></div>
+        <div id="settingsTestResult" class="hidden p-2.5 rounded-xl text-xs font-medium"></div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" id="testSettingsBtn" class="flex-1 py-2.5 px-3 rounded-xl border border-sky-400/50 bg-sky-500/15 text-sky-300 font-bold">🔌 Test Connection</button>
+          <button type="button" id="saveSettingsBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-400 text-slate-950 font-bold">💾 Save &amp; Activate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lexicon Modal -->
+  <div id="lexiconModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+    <div class="w-full max-w-2xl h-[88dvh] rounded-2xl border flex flex-col overflow-hidden shadow-2xl" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
+      <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border-subtle);">
+        <div><h3 class="font-bold text-sm">📚 A–Z Lexicon (<span id="lexModalActiveCount">2,047</span> Active)</h3><p class="text-[11px]" style="color: var(--text-muted);">"abandon" permanently excluded • Tap × on any word to remove</p></div>
+        <button type="button" id="closeLexiconBtn" class="w-8 h-8 rounded-lg bg-slate-800/70 text-slate-200 text-xs">✕</button>
+      </div>
+      <div class="p-3 border-b space-y-2" style="border-color: var(--border-subtle);">
+        <div class="flex gap-2">
+          <input id="lexSearchInput" type="text" placeholder="Search word..." class="flex-1 px-3 py-2 rounded-xl border outline-none text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);" />
+          <button type="button" id="copyLexArrayBtn" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs shrink-0">📋 Copy JS Array</button>
+        </div>
+        <div id="lexRestoreBar" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-500/35 text-xs">
+          <span id="lexRemovedInfo" class="text-purple-200"></span>
+          <button type="button" id="restoreLexWordsBtn" class="px-2.5 py-1 rounded-lg bg-purple-500 text-white font-bold text-[11px]">♻️ Restore</button>
+        </div>
+        <div id="lexLetterPills" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+      <div id="lexWordsGrid" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5 content-start"></div>
+    </div>
+  </div>
+
+  <!-- Live HTML Sandbox Modal -->
+  <div id="sandboxModal" class="hidden fixed inset-0 z-50 bg-black/85 flex flex-col">
+    <div class="px-3 py-2.5 bg-slate-900 border-b border-slate-700 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span><span id="sandboxTitle" class="font-bold text-xs text-white truncate">Live HTML Sandbox</span></div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="sandboxViewportBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-amber-300 font-semibold text-xs">📱 Mobile</button>
+        <button type="button" id="sandboxFixBugBtn" class="hidden px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs shadow-lg">🔧 Fix Bug</button>
+        <button type="button" id="sandboxReloadBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-sky-300 font-semibold text-xs">↻</button>
+        <button type="button" id="sandboxCloseBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-bold text-xs">✕</button>
+      </div>
+    </div>
+    <div id="sandboxErrorBanner" class="hidden px-3 py-2 bg-rose-950 border-b border-rose-500 text-rose-200 font-mono-code text-xs"></div>
+    <div class="flex-1 bg-slate-950 flex justify-center overflow-hidden">
+      <iframe id="sandboxFrame" title="Live Preview Sandbox" sandbox="allow-scripts allow-forms allow-modals allow-popups" class="w-full h-full border-0 bg-white transition-all duration-200"></iframe>
+    </div>
+  </div>
+
+  <script type="application/json" id="lexiconData">["ability", "able", "about", "above", "absent", "absorb", "abstract", "absurd", "abuse", "access", "accident", "account", "accuse", "achieve", "acid", "acoustic", "acquire", "across", "act", "action", "actor", "actress", "actual", "adapt", "add", "addict", "address", "adjust", "admit", "adult", "advance", "advice", "aerobic", "affair", "afford", "afraid", "again", "age", "agent", "agree", "ahead", "aim", "air", "airport", "aisle", "alarm", "album", "alcohol", "alert", "alien", "all", "alley", "allow", "almost", "alone", "alpha", "already", "also", "alter", "always", "amateur", "amazing", "among", "amount", "amused", "analyst", "anchor", "ancient", "anger", "angle", "angry", "animal", "ankle", "announce", "annual", "another", "answer", "antenna", "antique", "anxiety", "any", "apart", "apology", "appear", "apple", "approve", "april", "arch", "arctic", "area", "arena", "argue", "arm", "armed", "armor", "army", "around", "arrange", "arrest", "arrive", "arrow", "art", "artefact", "artist", "artwork", "ask", "aspect", "assault", "asset", "assist", "assume", "asthma", "athlete", "atom", "attack", "attend", "attitude", "attract", "auction", "audit", "august", "aunt", "author", "auto", "autumn", "average", "avocado", "avoid", "awake", "aware", "away", "awesome", "awful", "awkward", "axis", "baby", "bachelor", "bacon", "badge", "bag", "balance", "balcony", "ball", "bamboo", "banana", "banner", "bar", "barely", "bargain", "barrel", "base", "basic", "basket", "battle", "beach", "bean", "beauty", "because", "become", "beef", "before", "begin", "behave", "behind", "believe", "below", "belt", "bench", "benefit", "best", "betray", "better", "between", "beyond", "bicycle", "bid", "bike", "bind", "biology", "bird", "birth", "bitter", "black", "blade", "blame", "blanket", "blast", "bleak", "bless", "blind", "blood", "blossom", "blouse", "blue", "blur", "blush", "board", "boat", "body", "boil", "bomb", "bone", "bonus", "book", "boost", "border", "boring", "borrow", "boss", "bottom", "bounce", "box", "boy", "bracket", "brain", "brand", "brass", "brave", "bread", "breeze", "brick", "bridge", "brief", "bright", "bring", "brisk", "broccoli", "broken", "bronze", "broom", "brother", "brown", "brush", "bubble", "buddy", "budget", "buffalo", "build", "bulb", "bulk", "bullet", "bundle", "bunker", "burden", "burger", "burst", "bus", "business", "busy", "butter", "buyer", "buzz", "cabbage", "cabin", "cable", "cactus", "cage", "cake", "call", "calm", "camera", "camp", "can", "canal", "cancel", "candy", "cannon", "canoe", "canvas", "canyon", "capable", "capital", "captain", "car", "carbon", "card", "cargo", "carpet", "carry", "cart", "case", "cash", "casino", "castle", "casual", "cat", "catalog", "catch", "category", "cattle", "caught", "cause", "caution", "cave", "ceiling", "celery", "cement", "census", "century", "cereal", "certain", "chair", "chalk", "champion", "change", "chaos", "chapter", "charge", "chase", "chat", "cheap", "check", "cheese", "chef", "cherry", "chest", "chicken", "chief", "child", "chimney", "choice", "choose", "chronic", "chuckle", "chunk", "churn", "cigar", "cinnamon", "circle", "citizen", "city", "civil", "claim", "clap", "clarify", "claw", "clay", "clean", "clerk", "clever", "click", "client", "cliff", "climb", "clinic", "clip", "clock", "clog", "close", "cloth", "cloud", "clown", "club", "clump", "cluster", "clutch", "coach", "coast", "coconut", "code", "coffee", "coil", "coin", "collect", "color", "column", "combine", "come", "comfort", "comic", "common", "company", "concert", "conduct", "confirm", "congress", "connect", "consider", "control", "convince", "cook", "cool", "copper", "copy", "coral", "core", "corn", "correct", "cost", "cotton", "couch", "country", "couple", "course", "cousin", "cover", "coyote", "crack", "cradle", "craft", "cram", "crane", "crash", "crater", "crawl", "crazy", "cream", "credit", "creek", "crew", "cricket", "crime", "crisp", "critic", "crop", "cross", "crouch", "crowd", "crucial", "cruel", "cruise", "crumble", "crunch", "crush", "cry", "crystal", "cube", "culture", "cup", "cupboard", "curious", "current", "curtain", "curve", "cushion", "custom", "cute", "cycle", "dad", "damage", "damp", "dance", "danger", "daring", "dash", "daughter", "dawn", "day", "deal", "debate", "debris", "decade", "december", "decide", "decline", "decorate", "decrease", "deer", "defense", "define", "defy", "degree", "delay", "deliver", "demand", "demise", "denial", "dentist", "deny", "depart", "deposit", "depth", "deputy", "describe", "desert", "design", "desk", "despair", "destroy", "detail", "detect", "develop", "device", "devote", "diagram", "dial", "diamond", "diary", "dice", "diesel", "differ", "digital", "dignity", "dilemma", "dinner", "dinosaur", "direct", "dirt", "disagree", "discover", "disease", "dish", "dismiss", "disorder", "display", "distance", "divert", "divide", "divorce", "dizzy", "doctor", "document", "dog", "doll", "dolphin", "domain", "donate", "donkey", "donor", "door", "dose", "double", "dove", "draft", "dragon", "drama", "drastic", "draw", "dream", "dress", "drift", "drill", "drink", "drip", "drive", "drop", "drum", "dry", "duck", "dumb", "dune", "during", "dust", "dutch", "duty", "dwarf", "dynamic", "eager", "eagle", "early", "earn", "earth", "easily", "east", "easy", "echo", "ecology", "economy", "edge", "edit", "educate", "effort", "egg", "eight", "either", "elbow", "elder", "electric", "elegant", "element", "elephant", "elevator", "elite", "else", "embark", "embody", "embrace", "emerge", "emotion", "employ", "empower", "empty", "enable", "enact", "end", "endless", "endorse", "enemy", "energy", "enforce", "engage", "engine", "enhance", "enjoy", "enlist", "enough", "enrich", "enroll", "ensure", "enter", "entire", "entry", "envelope", "episode", "equal", "equip", "era", "erase", "erode", "erosion", "error", "erupt", "escape", "essay", "essence", "estate", "eternal", "ethics", "evidence", "evil", "evoke", "evolve", "exact", "example", "excess", "exchange", "exclude", "excuse", "execute", "exercise", "exhaust", "exhibit", "exile", "exist", "exit", "exotic", "expand", "expect", "expire", "explain", "expose", "express", "extend", "extra", "eye", "eyebrow", "fabric", "face", "faculty", "fade", "faint", "faith", "fall", "false", "fame", "family", "famous", "fan", "fancy", "fantasy", "farm", "fashion", "fat", "fatal", "father", "fatigue", "fault", "favorite", "feature", "february", "federal", "fee", "feed", "feel", "female", "fence", "festival", "fetch", "fever", "few", "fiber", "fiction", "field", "figure", "file", "film", "filter", "final", "find", "fine", "finger", "finish", "fire", "firm", "first", "fiscal", "fish", "fit", "fitness", "fix", "flag", "flame", "flash", "flat", "flavor", "flee", "flight", "flip", "float", "flock", "floor", "flower", "fluid", "flush", "fly", "foam", "focus", "fog", "foil", "fold", "follow", "food", "foot", "force", "forest", "forget", "fork", "fortune", "forum", "forward", "fossil", "foster", "found", "fox", "fragile", "frame", "frequent", "fresh", "friend", "fringe", "frog", "front", "frost", "frown", "frozen", "fruit", "fuel", "fun", "funny", "furnace", "fury", "future", "gadget", "gain", "galaxy", "gallery", "game", "gap", "garage", "garbage", "garden", "garlic", "garment", "gas", "gasp", "gate", "gather", "gauge", "gaze", "general", "genius", "genre", "gentle", "genuine", "gesture", "ghost", "giant", "gift", "giggle", "ginger", "giraffe", "girl", "give", "glad", "glance", "glare", "glass", "glide", "glimpse", "globe", "gloom", "glory", "glove", "glow", "glue", "goat", "goddess", "gold", "good", "goose", "gorilla", "gospel", "gossip", "govern", "gown", "grab", "grace", "grain", "grant", "grape", "grass", "gravity", "great", "green", "grid", "grief", "grit", "grocery", "group", "grow", "grunt", "guard", "guess", "guide", "guilt", "guitar", "gun", "gym", "habit", "hair", "half", "hammer", "hamster", "hand", "happy", "harbor", "hard", "harsh", "harvest", "hat", "have", "hawk", "hazard", "head", "health", "heart", "heavy", "hedgehog", "height", "hello", "helmet", "help", "hen", "hero", "hidden", "high", "hill", "hint", "hip", "hire", "history", "hobby", "hockey", "hold", "hole", "holiday", "hollow", "home", "honey", "hood", "hope", "horn", "horror", "horse", "hospital", "host", "hotel", "hour", "hover", "hub", "huge", "human", "humble", "humor", "hundred", "hungry", "hunt", "hurdle", "hurry", "hurt", "husband", "hybrid", "ice", "icon", "idea", "identify", "idle", "ignore", "ill", "illegal", "illness", "image", "imitate", "immense", "immune", "impact", "impose", "improve", "impulse", "inch", "include", "income", "increase", "index", "indicate", "indoor", "industry", "infant", "inflict", "inform", "inhale", "inherit", "initial", "inject", "injury", "inmate", "inner", "innocent", "input", "inquiry", "insane", "insect", "inside", "inspire", "install", "intact", "interest", "into", "invest", "invite", "involve", "iron", "island", "isolate", "issue", "item", "ivory", "jacket", "jaguar", "jar", "jazz", "jealous", "jeans", "jelly", "jewel", "job", "join", "joke", "journey", "joy", "judge", "juice", "jump", "jungle", "junior", "junk", "just", "kangaroo", "keen", "keep", "ketchup", "key", "kick", "kid", "kidney", "kind", "kingdom", "kiss", "kit", "kitchen", "kite", "kitten", "kiwi", "knee", "knife", "knock", "know", "lab", "label", "labor", "ladder", "lady", "lake", "lamp", "language", "laptop", "large", "later", "latin", "laugh", "laundry", "lava", "law", "lawn", "lawsuit", "layer", "lazy", "leader", "leaf", "learn", "leave", "lecture", "left", "leg", "legal", "legend", "leisure", "lemon", "lend", "length", "lens", "leopard", "lesson", "letter", "level", "liar", "liberty", "library", "license", "life", "lift", "light", "like", "limb", "limit", "link", "lion", "liquid", "list", "little", "live", "lizard", "load", "loan", "lobster", "local", "lock", "logic", "lonely", "long", "loop", "lottery", "loud", "lounge", "love", "loyal", "lucky", "luggage", "lumber", "lunar", "lunch", "luxury", "lyrics", "machine", "mad", "magic", "magnet", "maid", "mail", "main", "major", "make", "mammal", "man", "manage", "mandate", "mango", "mansion", "manual", "maple", "marble", "march", "margin", "marine", "market", "marriage", "mask", "mass", "master", "match", "material", "math", "matrix", "matter", "maximum", "maze", "meadow", "mean", "measure", "meat", "mechanic", "medal", "media", "melody", "melt", "member", "memory", "mention", "menu", "mercy", "merge", "merit", "merry", "mesh", "message", "metal", "method", "middle", "midnight", "milk", "million", "mimic", "mind", "minimum", "minor", "minute", "miracle", "mirror", "misery", "miss", "mistake", "mix", "mixed", "mixture", "mobile", "model", "modify", "mom", "moment", "monitor", "monkey", "monster", "month", "moon", "moral", "more", "morning", "mosquito", "mother", "motion", "motor", "mountain", "mouse", "move", "movie", "much", "muffin", "mule", "multiply", "muscle", "museum", "mushroom", "music", "must", "mutual", "myself", "mystery", "myth", "naive", "name", "napkin", "narrow", "nasty", "nation", "nature", "near", "neck", "need", "negative", "neglect", "neither", "nephew", "nerve", "nest", "net", "network", "neutral", "never", "news", "next", "nice", "night", "noble", "noise", "nominee", "noodle", "normal", "north", "nose", "notable", "note", "nothing", "notice", "novel", "now", "nuclear", "number", "nurse", "nut", "oak", "obey", "object", "oblige", "obscure", "observe", "obtain", "obvious", "occur", "ocean", "october", "odor", "off", "offer", "office", "often", "oil", "okay", "old", "olive", "olympic", "omit", "once", "one", "onion", "online", "only", "open", "opera", "opinion", "oppose", "option", "orange", "orbit", "orchard", "order", "ordinary", "organ", "orient", "original", "orphan", "ostrich", "other", "outdoor", "outer", "output", "outside", "oval", "oven", "over", "own", "owner", "oxygen", "oyster", "ozone", "pact", "paddle", "page", "pair", "palace", "palm", "panda", "panel", "panic", "panther", "paper", "parade", "parent", "park", "parrot", "party", "pass", "patch", "path", "patient", "patrol", "pattern", "pause", "pave", "payment", "peace", "peanut", "pear", "peasant", "pelican", "pen", "penalty", "pencil", "people", "pepper", "perfect", "permit", "person", "pet", "phone", "photo", "phrase", "physical", "piano", "picnic", "picture", "piece", "pig", "pigeon", "pill", "pilot", "pink", "pioneer", "pipe", "pistol", "pitch", "pizza", "place", "planet", "plastic", "plate", "play", "please", "pledge", "pluck", "plug", "plunge", "poem", "poet", "point", "polar", "pole", "police", "pond", "pony", "pool", "popular", "portion", "position", "possible", "post", "potato", "pottery", "poverty", "powder", "power", "practice", "praise", "predict", "prefer", "prepare", "present", "pretty", "prevent", "price", "pride", "primary", "print", "priority", "prison", "private", "prize", "problem", "process", "produce", "profit", "program", "project", "promote", "proof", "property", "prosper", "protect", "proud", "provide", "public", "pudding", "pull", "pulp", "pulse", "pumpkin", "punch", "pupil", "puppy", "purchase", "purity", "purpose", "purse", "push", "put", "puzzle", "pyramid", "quality", "quantum", "quarter", "question", "quick", "quit", "quiz", "quote", "rabbit", "raccoon", "race", "rack", "radar", "radio", "rail", "rain", "raise", "rally", "ramp", "ranch", "random", "range", "rapid", "rare", "rate", "rather", "raven", "raw", "razor", "ready", "real", "reason", "rebel", "rebuild", "recall", "receive", "recipe", "record", "recycle", "reduce", "reflect", "reform", "refuse", "region", "regret", "regular", "reject", "relax", "release", "relief", "rely", "remain", "remember", "remind", "remove", "render", "renew", "rent", "reopen", "repair", "repeat", "replace", "report", "require", "rescue", "resemble", "resist", "resource", "response", "result", "retire", "retreat", "return", "reunion", "reveal", "review", "reward", "rhythm", "rib", "ribbon", "rice", "rich", "ride", "ridge", "rifle", "right", "rigid", "ring", "riot", "ripple", "risk", "ritual", "rival", "river", "road", "roast", "robot", "robust", "rocket", "romance", "roof", "rookie", "room", "rose", "rotate", "rough", "round", "route", "royal", "rubber", "rude", "rug", "rule", "run", "runway", "rural", "sad", "saddle", "sadness", "safe", "sail", "salad", "salmon", "salon", "salt", "salute", "same", "sample", "sand", "satisfy", "satoshi", "sauce", "sausage", "save", "say", "scale", "scan", "scare", "scatter", "scene", "scheme", "school", "science", "scissors", "scorpion", "scout", "scrap", "screen", "script", "scrub", "sea", "search", "season", "seat", "second", "secret", "section", "security", "seed", "seek", "segment", "select", "sell", "seminar", "senior", "sense", "sentence", "series", "service", "session", "settle", "setup", "seven", "shadow", "shaft", "shallow", "share", "shed", "shell", "sheriff", "shield", "shift", "shine", "ship", "shiver", "shock", "shoe", "shoot", "shop", "short", "shoulder", "shove", "shrimp", "shrug", "shuffle", "shy", "sibling", "side", "siege", "sight", "sign", "silent", "silk", "silly", "silver", "similar", "simple", "since", "sing", "siren", "sister", "situate", "six", "size", "skate", "sketch", "ski", "skill", "skin", "skirt", "skull", "slab", "slam", "sleep", "slender", "slice", "slide", "slight", "slim", "slogan", "slot", "slow", "slush", "small", "smart", "smile", "smoke", "smooth", "snack", "snake", "snap", "sniff", "snow", "soap", "soccer", "social", "sock", "soda", "soft", "solar", "soldier", "solid", "solution", "solve", "someone", "song", "soon", "sorry", "sort", "soul", "sound", "soup", "source", "south", "space", "spare", "spatial", "spawn", "speak", "special", "speed", "spell", "spend", "sphere", "spice", "spider", "spike", "spin", "spirit", "split", "spoil", "sponsor", "spoon", "sport", "spot", "spray", "spread", "spring", "spy", "square", "squeeze", "squirrel", "stable", "stadium", "staff", "stage", "stairs", "stamp", "stand", "start", "state", "stay", "steak", "steel", "stem", "step", "stereo", "stick", "still", "sting", "stock", "stomach", "stone", "stool", "story", "stove", "strategy", "street", "strike", "strong", "struggle", "student", "stuff", "stumble", "style", "subject", "submit", "subway", "success", "such", "sudden", "suffer", "sugar", "suggest", "suit", "summer", "sun", "sunny", "sunset", "super", "supply", "supreme", "sure", "surface", "surge", "surprise", "surround", "survey", "suspect", "sustain", "swallow", "swamp", "swap", "swarm", "swear", "sweet", "swift", "swim", "swing", "switch", "sword", "symbol", "symptom", "syrup", "system", "table", "tackle", "tag", "tail", "talent", "talk", "tank", "tape", "target", "task", "taste", "tattoo", "taxi", "teach", "team", "tell", "tenant", "tennis", "tent", "term", "test", "text", "thank", "that", "theme", "then", "theory", "there", "they", "thing", "this", "thought", "three", "thrive", "throw", "thumb", "thunder", "ticket", "tide", "tiger", "tilt", "timber", "time", "tiny", "tip", "tired", "tissue", "title", "toast", "tobacco", "today", "toddler", "toe", "together", "toilet", "token", "tomato", "tomorrow", "tone", "tongue", "tonight", "tool", "tooth", "top", "topic", "topple", "torch", "tornado", "tortoise", "toss", "total", "tourist", "toward", "tower", "town", "toy", "track", "trade", "traffic", "tragic", "train", "transfer", "trap", "trash", "travel", "tray", "treat", "tree", "trend", "tribe", "trick", "trigger", "trim", "trip", "trophy", "trouble", "truck", "true", "truly", "trumpet", "trust", "truth", "try", "tube", "tuition", "tumble", "tuna", "tunnel", "turkey", "turn", "turtle", "twelve", "twenty", "twice", "twin", "twist", "two", "type", "typical", "ugly", "umbrella", "unable", "unaware", "uncle", "uncover", "under", "undo", "unfair", "unfold", "unhappy", "uniform", "unique", "unit", "universe", "unknown", "unlock", "until", "unusual", "unveil", "update", "upgrade", "uphold", "upon", "upper", "upset", "urban", "urge", "usage", "use", "used", "useful", "useless", "usual", "utility", "vacant", "vacuum", "vague", "valid", "valley", "valve", "van", "vanish", "vapor", "various", "vast", "vault", "vehicle", "velvet", "vendor", "venture", "venue", "verb", "verify", "version", "very", "vessel", "veteran", "viable", "vibrant", "vicious", "victory", "video", "view", "village", "vintage", "violin", "virtual", "virus", "visa", "visit", "visual", "vital", "vivid", "vocal", "voice", "void", "volcano", "volume", "vote", "voyage", "wage", "wagon", "wait", "walk", "wall", "walnut", "want", "warfare", "warm", "warrior", "wash", "wasp", "waste", "water", "wave", "way", "wealth", "weapon", "wear", "weasel", "weather", "web", "wedding", "weekend", "weird", "welcome", "west", "wet", "whale", "what", "wheat", "wheel", "when", "where", "whip", "whisper", "wide", "width", "wife", "wild", "will", "win", "window", "wine", "wing", "wink", "winner", "winter", "wire", "wisdom", "wise", "wish", "witness", "wolf", "woman", "wonder", "wood", "wool", "word", "work", "world", "worry", "worth", "wrap", "wreck", "wrestle", "wrist", "write", "wrong", "yard", "year", "yellow", "you", "young", "youth", "zebra", "zero", "zone", "zoo"]</script>
+  <script>
+    "use strict";
+    var safeStore = (function() {
+      var mem = new Map();
+      return {
+        get: function(k) { try { var v = window.localStorage.getItem(k); if (v !== null) { mem.set(k, v); return v; } } catch (e) {} return mem.has(k) ? mem.get(k) : null; },
+        set: function(k, v) { var s = String(v); mem.set(k, s); try { window.localStorage.setItem(k, s); } catch (e) {} },
+        del: function(k) { mem.delete(k); try { window.localStorage.removeItem(k); } catch (e) {} }
+      };
+    })();
+
+    function showDiagBanner(msg) {
+      var b = document.getElementById("diagBanner"), t = document.getElementById("diagText");
+      if (b && t) { t.textContent = "Diagnostic: " + String(msg || "Error"); b.classList.remove("hidden"); }
+    }
+    window.onerror = function(msg, src, line, col) { showDiagBanner(msg + " (Line " + line + ":" + col + ")"); return false; };
+
+    var BASE_LEXICON = [];
+    try {
+      var rawLex = JSON.parse(document.getElementById("lexiconData").textContent || "[]");
+      var seen = {};
+      for (var li = 0; li < rawLex.length; li++) {
+        var lw = String(rawLex[li] || "").trim().toLowerCase();
+        if (lw && lw !== "abandon" && !seen[lw]) { seen[lw] = true; BASE_LEXICON.push(lw); }
+      }
+    } catch (eLex) { showDiagBanner("Lexicon parse warning: " + eLex.message); }
+
+    var state = {
+      theme: safeStore.get("ca_theme") || "dark",
+      engine: safeStore.get("ca_engine") || "auto",
+      lang: safeStore.get("ca_lang") || "Hinglish",
+      planFirst: safeStore.get("ca_plan_first") !== "false",
+      architectPlan: safeStore.get("ca_arch_plan") !== "false",
+      multiFile: safeStore.get("ca_multi_file") === "true",
+      geminiKey: safeStore.get("ca_gemini_key") || "",
+      openRouterKey: safeStore.get("ca_openrouter_key") || "",
+      groqKey: safeStore.get("ca_groq_key") || "",
+      serverAiReady: false,
+      removedWords: [], sessions: [], currentSessionId: null, messages: [], pendingMedia: [],
+      codeStore: {}, lastSandboxCode: "", lastSandboxError: "", sandboxMobileMode: false, lexFilterLetter: "ALL", activeController: null
+    };
+    try { var rS = JSON.parse(safeStore.get("ca_removed_words") || "[]"); if (Array.isArray(rS)) state.removedWords = rS; } catch (e) {}
+    try { var sS = JSON.parse(safeStore.get("ca_sessions") || "[]"); if (Array.isArray(sS)) state.sessions = sS; } catch (e) {}
+
+    function getActiveLexiconWords() {
+      var hiddenMap = {};
+      for (var i = 0; i < state.removedWords.length; i++) hiddenMap[state.removedWords[i]] = true;
+      var active = BASE_LEXICON.filter(function(w) { return !hiddenMap[w]; });
+      window.LEXICON_WORDS = active.slice();
+      return active;
+    }
+    getActiveLexiconWords();
+
+    var lastSendTime = 0;
+    function triggerSendNow(ev) {
+      if (ev) { try { ev.preventDefault(); } catch (e) {} }
+      var now = Date.now(); if (now - lastSendTime < 260) return; lastSendTime = now; sendMessage();
+    }
+    var bootSendBtn = document.getElementById("sendBtn"), bootPromptInp = document.getElementById("promptInput");
+    if (bootSendBtn) { bootSendBtn.addEventListener("click", triggerSendNow); bootSendBtn.addEventListener("touchend", triggerSendNow, { passive: false }); }
+    if (bootPromptInp) {
+      bootPromptInp.addEventListener("keydown", function(ev) { if (ev.key === "Enter" && !ev.shiftKey) triggerSendNow(ev); });
+      bootPromptInp.addEventListener("input", function() { bootPromptInp.style.height = "auto"; bootPromptInp.style.height = Math.min(bootPromptInp.scrollHeight, 112) + "px"; });
+    }
+
+    var toastTimer = null;
+    function showToast(msg) { var el = document.getElementById("toastPill"); if (!el) return; el.textContent = msg; el.classList.remove("hidden"); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(function() { el.classList.add("hidden"); }, 2500); }
+    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+    function scrollToBottom() { var area = document.getElementById("chatScrollArea"); if (area) area.scrollTop = area.scrollHeight; }
+    function applyTheme(t) { state.theme = t === "light" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", state.theme); safeStore.set("ca_theme", state.theme); var btn = document.getElementById("themeToggleBtn"); if (btn) btn.textContent = state.theme === "dark" ? "☀️" : "🌙"; }
+
+    function syncUIState() {
+      var hasCloud = state.serverAiReady || Boolean(state.geminiKey.length > 10 || state.openRouterKey.length > 10 || state.groqKey.length > 10);
+      var pill = document.getElementById("apiStatusPill"), badge = document.getElementById("drawerConnBadge");
+      if (pill) {
+        pill.textContent = hasCloud ? "🟢 Live" : "🔌 API";
+        pill.className = hasCloud ? "border border-emerald-400/50 bg-emerald-500/15 text-emerald-300" : "border border-amber-400/50 bg-amber-500/15 text-amber-300";
+      }
+      if (badge) badge.textContent = hasCloud ? "🟢 Live" : "⚡ Local+API";
+      var pChip = document.getElementById("planFirstChip");
+      if (pChip) {
+        pChip.textContent = state.planFirst ? "💬 Plan First" : "⚡ Direct Code";
+        pChip.className = state.planFirst ? "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-emerald-500/50 bg-emerald-500/20 text-emerald-300 flex items-center gap-1" : "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-amber-500/50 bg-amber-500/20 text-amber-300 flex items-center gap-1";
+      }
+      var aChip = document.getElementById("architectChip"); if (aChip) aChip.style.opacity = state.architectPlan ? "1" : "0.5";
+      var mChip = document.getElementById("multiFileChip");
+      if (mChip) mChip.className = state.multiFile ? "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-sky-500/50 bg-sky-500/20 text-sky-300 flex items-center gap-1" : "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-500/40 bg-slate-500/15 text-slate-300 flex items-center gap-1";
+    }
+
+    function renderMediaStrip() {
+      var strip = document.getElementById("mediaPreviewStrip"); if (!strip) return;
+      if (!state.pendingMedia.length) { strip.classList.add("hidden"); strip.innerHTML = ""; return; }
+      strip.classList.remove("hidden");
+      strip.innerHTML = state.pendingMedia.map(function(m, i) {
+        return "<div class=\"relative shrink-0 w-16 h-12 rounded-xl overflow-hidden border border-sky-400/50 bg-slate-900\"><img src=\"" + m.thumbUrl + "\" class=\"w-full h-full object-cover\" /><button type=\"button\" data-rem-media=\"" + i + "\" class=\"rem-media-btn absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center\">×</button></div>";
+      }).join("");
+    }
+    function handlePhotoSelect(files) {
+      if (!files || !files.length) return;
+      var count = Math.min(files.length, 10 - state.pendingMedia.length);
+      for (var i = 0; i < count; i++) {
+        (function(file) {
+          var url = URL.createObjectURL(file);
+          var item = { kind: "image", thumbUrl: url, frames: [], note: "Photo: " + file.name };
+          state.pendingMedia.push(item);
+          var img = new Image();
+          img.onload = function() {
+            var c = document.createElement("canvas"), sc = Math.min(1, 900 / Math.max(img.width || 1, img.height || 1));
+            c.width = Math.round((img.width || 300) * sc); c.height = Math.round((img.height || 300) * sc);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            item.frames.push(c.toDataURL("image/jpeg", 0.8).split(",")[1]);
+          };
+          img.src = url;
+        })(files[i]);
+      }
+      renderMediaStrip(); showToast("📷 " + count + " photo(s) attached");
+    }
+    function handleVideoSelect(files) {
+      if (!files || !files.length) return;
+      var count = Math.min(files.length, 10 - state.pendingMedia.length);
+      for (var i = 0; i < count; i++) state.pendingMedia.push({ kind: "video", thumbUrl: "", frames: [], note: "Video: " + files[i].name });
+      renderMediaStrip(); showToast("🎬 " + count + " video(s) attached");
+    }
+
+    function classifyIntent(text, hasMedia, forceBuild) {
+      if (forceBuild) return "BUILD";
+      var t = String(text || "").trim().toLowerCase();
+      if (/(audit|review|inspect|check karo|verify|bug|error)/i.test(t) && !/(banao|banado|create|build|generate|likho)/i.test(t)) return "AUDIT";
+      if (/(ab banao|aisa banao|start coding|option 1|option 2|option 3|sab final|go ahead|implement|code likho|app banao|bot banao|script banao|website banao|dashboard banao|fix bug|auto-complete)/i.test(t)) return "BUILD";
+      if (/^(hi+|hello+|hey+|assalam[a-z\s]*|namaste|salam|kaise ho|how are you|thanks|shukriya|ok+)[!?. ]*$/i.test(t) && !hasMedia) return "CHAT";
+      if (!state.planFirst) return "BUILD";
+      if (hasMedia || /(app|website|web|bot|mql5|python|script|dashboard|game|tool|api|system|software|project|idea|banana|design|lexicon|words)/i.test(t)) return "DISCUSS";
+      return t.split(/\s+/).length <= 8 ? "CHAT" : "DISCUSS";
+    }
+    function detectLexiconIntent(text) { return /(words|lexicon|dictionary|vocabulary|mnemonic|2047|2,047|passphrase)/i.test(String(text || "").toLowerCase()); }
+    function buildSystemPrompt(stage, lexiconActive) {
+      var base = "You are CodeArchitect AI, a Principal Software Architect and conversational coding partner crafted by SHAIKH SHAHBAZ (Inspired by Dr. Mariya Anjum). Respond in " + state.lang + ". ";
+      if (lexiconActive) base += "The user's clean 2,047-word A-Z English lexicon ('abandon' excluded) is available in window.LEXICON_WORDS. ";
+      if (stage === "CHAT") return base + "Reply naturally like a warm, intelligent human friend and coding partner. Do NOT generate code blocks.";
+      if (stage === "DISCUSS") return base + "Confirm understanding warmly, present 3 distinct architectural options (Option 1: Fast MVP, Option 2: Pro Feature-Rich, Option 3: Enterprise Scalable), and ask 2 brief clarifying questions. Do NOT output code yet.";
+      if (stage === "AUDIT") return base + "Perform a thorough line-by-line code audit checking tags, balanced braces, security, and logic bugs.";
+      var bp = state.architectPlan ? "First write a concise 4-bullet System Architecture Blueprint, then " : "";
+      var mf = state.multiFile ? "Output clean multi-file fenced blocks using ```lang:filename.ext format. " : "Output one complete, self-contained single-file runnable block using ```html:index.html (or appropriate language). ";
+      return base + bp + mf + "Never truncate code, never use placeholders or TODOs, and never use alert() or confirm().";
+    }
+
+    function runBuiltInLocalEngine(userText, stage, lexiconActive) {
+      if (stage === "CHAT") return { text: "Assalamualaikum / Namaste! Main **CodeArchitect AI** hoon. Live Cloud AI ke liye Render Environment Variables mein `GEMINI_API_KEY` ya `GROQ_API_KEY` set karein, ya upar **🔌 API** par tap karke key save karein.", provider: "Local Fallback Engine", isLocal: true };
+      if (stage === "DISCUSS") return { text: "Main aapki baat samajh gaya hoon. Live Cloud AI connect karne ke liye Render par `GEMINI_API_KEY` / `GROQ_API_KEY` add karein ya **🔌 API** par tap karein.", provider: "Local Fallback Engine", isLocal: true };
+      return { text: "Live Cloud AI connect karne ke liye Render par `GEMINI_API_KEY` ya `GROQ_API_KEY` set karein.", provider: "Local Fallback Engine", isLocal: true };
+    }
+
+    /* Tier 0: Server-Side FastAPI Backend (/api/chat) -> Fallback to Local Engine */
+    async function callSingleTurnAI(contents, sysPrompt, signal, stage, lexiconActive, userText) {
+      try {
+        var res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: contents,
+            system_prompt: sysPrompt,
+            engine: state.engine,
+            gemini_key: state.geminiKey,
+            groq_key: state.groqKey,
+            openrouter_key: state.openRouterKey
+          }),
+          signal: signal
+        });
+        if (res.ok) {
+          var data = await res.json();
+          if (data && data.text) return data;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") throw e;
+      }
+      return runBuiltInLocalEngine(userText, stage, lexiconActive);
+    }
+
+    async function callWithAutoStitching(contents, sysPrompt, signal, stage, lexiconActive, userText) {
+      var first = await callSingleTurnAI(contents, sysPrompt, signal, stage, lexiconActive, userText);
+      var fullText = first.text || "", finish = first.finishReason || "STOP", pass = 0;
+      while (!first.isLocal && finish === "MAX_TOKENS" && pass < 2) {
+        pass++;
+        var nextContents = contents.concat([
+          { role: "model", parts: [{ text: fullText.slice(-14000) }] },
+          { role: "user", parts: [{ text: "Continue outputting the exact remaining code from where it stopped without repeating earlier lines." }] }
+        ]);
+        var chunk = await callSingleTurnAI(nextContents, sysPrompt, signal, stage, lexiconActive, userText);
+        if (!chunk.text || chunk.isLocal) break;
+        fullText += "\n" + chunk.text; finish = chunk.finishReason || "STOP";
+      }
+      return { text: fullText, provider: first.provider, isLocal: Boolean(first.isLocal) };
+    }
+
+    function buildHistoryContents() {
+      return state.messages.slice(-10).map(function(m) {
+        var parts = [{ text: m.text || "" }];
+        if (m.role === "user" && m.frames && m.frames.length) {
+          for (var f = 0; f < Math.min(m.frames.length, 6); f++) parts.push({ inlineData: { mimeType: "image/jpeg", data: m.frames[f] } });
+        }
+        return { role: m.role === "model" ? "model" : "user", parts: parts };
+      });
+    }
+
+    async function sendMessage(overrideText, forceBuild) {
+      var inp = document.getElementById("promptInput");
+      var rawText = typeof overrideText === "string" ? overrideText.trim() : (inp ? inp.value.trim() : "");
+      if (!rawText && !state.pendingMedia.length) { showToast("Message likhein ya photo/video chunein"); return; }
+      if (inp && typeof overrideText !== "string") { inp.value = ""; inp.style.height = "auto"; }
+      var welcomeEl = document.getElementById("welcomeScreen"); if (welcomeEl) welcomeEl.classList.add("hidden");
+
+      var mediaSnap = state.pendingMedia.slice(); state.pendingMedia = []; renderMediaStrip();
+      var thumbs = [], frames = [], notes = [];
+      mediaSnap.forEach(function(ms) { if (ms.thumbUrl) thumbs.push(ms.thumbUrl); if (ms.frames) frames = frames.concat(ms.frames); if (ms.note) notes.push(ms.note); });
+      var finalUserText = rawText || "Analyze attached media.";
+      if (notes.length) finalUserText += "\n[" + notes.join(" | ") + "]";
+
+      state.messages.push({ role: "user", text: finalUserText, thumbs: thumbs, frames: frames });
+      renderChatMessages();
+
+      var chatEl = document.getElementById("chatMessages");
+      var oldT = document.getElementById("typingIndicatorCard"); if (oldT) oldT.remove();
+      var tc = document.createElement("div");
+      tc.id = "typingIndicatorCard";
+      tc.className = "rounded-2xl p-3 border border-sky-500/35 bg-sky-500/10 flex items-center justify-between gap-2";
+      tc.innerHTML = "<div class=\"flex items-center gap-2\"><span class=\"typing-dot\"></span><span class=\"typing-dot\"></span><span class=\"typing-dot\"></span><span class=\"text-xs font-semibold text-sky-200\">CodeArchitect AI soch raha hai...</span></div><button type=\"button\" id=\"stopGenBtn\" class=\"px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-200 font-bold text-[11px]\">⏹️ Stop</button>";
+      if (chatEl) chatEl.appendChild(tc);
+      scrollToBottom();
+
+      var stopBtn = document.getElementById("stopGenBtn");
+      if (stopBtn) stopBtn.onclick = function() { if (state.activeController) try { state.activeController.abort(); } catch (e) {} var tEl = document.getElementById("typingIndicatorCard"); if (tEl) tEl.remove(); showToast("⏹️ Stopped"); };
+
+      if (state.activeController) try { state.activeController.abort(); } catch (e) {}
+      var controller = new AbortController(); state.activeController = controller;
+      var stage = classifyIntent(finalUserText, thumbs.length > 0, Boolean(forceBuild));
+      var lexiconActive = detectLexiconIntent(finalUserText);
+      var sysPrompt = buildSystemPrompt(stage, lexiconActive);
+
+      try {
+        var result = await callWithAutoStitching(buildHistoryContents(), sysPrompt, controller.signal, stage, lexiconActive, finalUserText);
+        state.messages.push({ role: "model", text: result.text, stage: stage, provider: result.provider, lexiconActive: lexiconActive, isLocal: result.isLocal });
+        saveCurrentSession(); renderChatMessages();
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        var fb = runBuiltInLocalEngine(finalUserText, stage, lexiconActive);
+        state.messages.push({ role: "model", text: fb.text, stage: stage, provider: fb.provider, lexiconActive: lexiconActive, isLocal: true });
+        saveCurrentSession(); renderChatMessages();
+      }
+    }
+
+    function validateCodeCompleteness(lang, code) {
+      var trimmed = String(code || "").trim(), lower = trimmed.toLowerCase();
+      if (String(lang).toLowerCase() === "html" || lower.indexOf("<!doctype html") !== -1 || lower.indexOf("<html") !== -1) {
+        var ok = lower.indexOf("</html>") !== -1 && lower.indexOf("</body>") !== -1;
+        return { valid: ok, label: ok ? "✅ Complete • Start & End Valid" : "⚠️ Incomplete Ending" };
+      }
+      var balanced = (trimmed.match(/\{/g) || []).length === (trimmed.match(/\}/g) || []).length && trimmed.length > 15;
+      return { valid: balanced, label: balanced ? "✅ Complete • Start & End Valid" : "⚠️ Incomplete Ending" };
+    }
+
+    function downloadZipArchive(files) {
+      if (!files || !files.length) return;
+      var enc = new TextEncoder(), crcTable = new Uint32Array(256);
+      for (var i = 0; i < 256; i++) { var c = i; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTable[i] = c >>> 0; }
+      function crc32(bytes) { var crc = 0xFFFFFFFF; for (var b = 0; b < bytes.length; b++) crc = crcTable[(crc ^ bytes[b]) & 0xFF] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0; }
+      var localParts = [], centralParts = [], offset = 0;
+      for (var f = 0; f < files.length; f++) {
+        var nb = enc.encode(files[f].filename), db = enc.encode(files[f].code), crc = crc32(db);
+        var lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034B50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true); lv.setUint16(26, nb.length, true); lh.set(nb, 30); localParts.push(lh, db);
+        var ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014B50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46); centralParts.push(ch);
+        offset += lh.length + db.length;
+      }
+      var cSize = centralParts.reduce(function(a, b) { return a + b.length; }, 0);
+      var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054B50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+      var url = URL.createObjectURL(new Blob(localParts.concat(centralParts, [eocd]), { type: "application/zip" }));
+      var a = document.createElement("a"); a.href = url; a.download = "CodeArchitect-Project-" + Date.now() + ".zip"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1200); showToast("📦 .ZIP Downloaded!");
+    }
+
+    function parseBlocks(raw) {
+      var fence = "```", lines = String(raw || "").split("\n"), blocks = [], inCode = false, lang = "html", fname = "index.html", codeBuf = [], textBuf = [];
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (line.trim().indexOf(fence) === 0) {
+          if (!inCode) {
+            if (textBuf.length) { blocks.push({ type: "text", content: textBuf.join("\n") }); textBuf = []; }
+            var info = line.trim().slice(3).trim(), cIdx = info.indexOf(":");
+            if (cIdx !== -1) { lang = info.slice(0, cIdx).trim() || "text"; fname = info.slice(cIdx + 1).trim() || ("file." + lang); }
+            else { lang = info || "html"; fname = lang === "html" ? "index.html" : ("main." + lang); }
+            codeBuf = []; inCode = true;
+          } else { blocks.push({ type: "code", lang: lang, filename: fname, code: codeBuf.join("\n") }); inCode = false; }
+        } else { if (inCode) codeBuf.push(line); else textBuf.push(line); }
+      }
+      if (inCode && codeBuf.length) blocks.push({ type: "code", lang: lang, filename: fname, code: codeBuf.join("\n") });
+      else if (textBuf.length) blocks.push({ type: "text", content: textBuf.join("\n") });
+      return blocks;
+    }
+
+    function formatProse(text) {
+      var safe = escapeHtml(text).replace(/`([^`]+)`/g, "<code class=\"px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono-code text-xs\">$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong class=\"font-bold text-amber-300\">$1</strong>");
+      return safe.replace(/\n/g, "<br />");
+    }
+
+    function renderChatMessages() {
+      var welcomeEl = document.getElementById("welcomeScreen"), chatEl = document.getElementById("chatMessages");
+      if (!chatEl) return;
+      if (!state.messages.length) { if (welcomeEl) welcomeEl.classList.remove("hidden"); chatEl.innerHTML = ""; return; }
+      if (welcomeEl) welcomeEl.classList.add("hidden");
+
+      var html = "";
+      for (var i = 0; i < state.messages.length; i++) {
+        var m = state.messages[i];
+        if (m.role === "user") {
+          var tHtml = (m.thumbs && m.thumbs.length) ? ("<div class=\"flex flex-wrap gap-1.5 mb-2 justify-end\">" + m.thumbs.map(function(t) { return "<img src=\"" + t + "\" class=\"w-14 h-10 rounded-lg object-cover border border-white/20\" />"; }).join("") + "</div>") : "";
+          html += "<div class=\"flex justify-end\"><div class=\"max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow\" style=\"background-color: var(--bg-user-bubble);\">" + tHtml + "<div class=\"text-sm leading-relaxed whitespace-pre-wrap\">" + escapeHtml(m.text) + "</div></div></div>";
+        } else {
+          var blocks = parseBlocks(m.text), files = [], bodyHtml = "";
+          for (var b = 0; b < blocks.length; b++) {
+            var blk = blocks[b];
+            if (blk.type === "text") { bodyHtml += "<div class=\"text-sm leading-relaxed\">" + formatProse(blk.content) + "</div>"; }
+            else {
+              var cid = "c_" + i + "_" + b, zSingle = "zs_" + i + "_" + b;
+              state.codeStore[cid] = { lang: blk.lang, filename: blk.filename, code: blk.code };
+              state.codeStore[zSingle] = [{ filename: blk.filename, code: blk.code }];
+              files.push({ filename: blk.filename, code: blk.code });
+              var val = validateCodeCompleteness(blk.lang, blk.code);
+              var bCls = val.valid ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" : "bg-amber-500/20 text-amber-300 border-amber-500/40";
+              var barBtns = "<div class=\"flex flex-wrap items-center gap-1.5\"><button type=\"button\" data-copy-code=\"" + cid + "\" class=\"code-copy-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-100 text-[11px] font-semibold\">📋 Copy</button><button type=\"button\" data-save-code=\"" + cid + "\" class=\"code-save-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-semibold\">⬇️ Save</button><button type=\"button\" data-run-code=\"" + cid + "\" class=\"code-run-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-extrabold\">▶️ Run</button><button type=\"button\" data-zip-key=\"" + zSingle + "\" class=\"zip-dl-btn px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-bold\">📦 .ZIP</button></div>";
+              bodyHtml += "<div class=\"my-3 rounded-2xl overflow-hidden border border-slate-700/80 shadow-xl\" style=\"background-color: var(--code-bg);\"><div class=\"px-3 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2\" style=\"background-color: var(--code-header);\"><div class=\"flex items-center gap-1.5 flex-wrap\"><span class=\"px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono-code text-[10px] font-bold uppercase\">" + escapeHtml(blk.lang) + "</span><span class=\"font-mono-code text-xs text-slate-200 font-semibold\">" + escapeHtml(blk.filename) + "</span><span class=\"px-2 py-0.5 rounded-full border text-[10px] font-bold " + bCls + "\">" + val.label + "</span></div>" + barBtns + "</div><pre class=\"p-3 overflow-x-auto font-mono-code text-xs leading-relaxed text-slate-100 max-h-[380px]\"><code>" + escapeHtml(blk.code) + "</code></pre></div>";
+            }
+          }
+          if (files.length > 1) {
+            var zKey = "z_" + i; state.codeStore[zKey] = files;
+            bodyHtml += "<div class=\"mt-2\"><button type=\"button\" data-zip-key=\"" + zKey + "\" class=\"zip-dl-btn px-3.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs shadow\">📦 Download Multi-File .ZIP (" + files.length + " files)</button></div>";
+          }
+          if (m.isLocal) {
+            bodyHtml += "<div class=\"mt-2.5 px-3 py-2 rounded-xl border border-amber-400/35 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-[11px]\"><span class=\"text-amber-200\">⚡ <strong>Local Fallback</strong> — Live Cloud AI ke liye Render Env Var ya API key jodein:</span><button type=\"button\" class=\"open-api-inline-btn px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]\">🔌 API Setup</button></div>";
+          }
+          if (m.stage === "DISCUSS") {
+            bodyHtml += "<div class=\"rounded-2xl p-3.5 border border-emerald-500/40 bg-emerald-500/10 mt-3 space-y-2\"><div class=\"text-xs font-bold text-emerald-300\">✅ Ready to Build? Ek tap mein option approve karein:</div><div class=\"flex flex-wrap gap-1.5\"><button type=\"button\" data-approve=\"Option 1 (Fast MVP) final hai — ab complete runnable code banao.\" class=\"approve-opt-btn px-3 py-1.5 rounded-full text-xs font-bold border border-sky-400/50 bg-sky-500/20 text-sky-200\">🚀 Option 1 Banao</button><button type=\"button\" data-approve=\"Option 2 (Pro Feature-Rich) final hai — ab complete runnable code banao.\" class=\"approve-opt-btn px-3 py-1.5 rounded-full text-xs font-bold border border-amber-400/50 bg-amber-500/20 text-amber-200\">🚀 Option 2 Banao</button><button type=\"button\" data-approve=\"Option 3 (Enterprise Scalable) final hai — ab complete runnable code banao.\" class=\"approve-opt-btn px-3 py-1.5 rounded-full text-xs font-bold border border-purple-400/50 bg-purple-500/20 text-purple-200\">🚀 Option 3 Banao</button><button type=\"button\" data-approve=\"Sab final hai — ab poora 100% complete code banao.\" class=\"approve-opt-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 shadow\">✅ Sab Final Hai — Ab Banao</button></div></div>";
+          }
+          html += "<div class=\"space-y-1.5\"><div class=\"flex items-center flex-wrap gap-1.5\"><span class=\"w-6 h-6 rounded-lg bg-amber-400 text-slate-950 font-mono-code font-extrabold text-[11px] flex items-center justify-center\">&lt;/&gt;</span><span class=\"font-bold text-xs\">CodeArchitect AI</span><span class=\"px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[10px] font-semibold\">• " + escapeHtml(m.provider || "Architect") + "</span></div><div class=\"pl-0 sm:pl-7\">" + bodyHtml + "</div></div>";
+        }
+      }
+      chatEl.innerHTML = html; scrollToBottom();
+    }
+
+    function buildSandboxSrcdoc(code) {
+      var guard = "<script>window.LEXICON_WORDS=" + JSON.stringify(getActiveLexiconWords()) + ";window.onerror=function(m,s,l,c){try{parent.postMessage({type:'SBX_ERR',msg:String(m)+' (Line '+l+':'+c+')'},'*');}catch(e){}};<" + "/script>";
+      return code.indexOf("<head>") !== -1 ? code.replace("<head>", "<head>" + guard) : (guard + code);
+    }
+    window.addEventListener("message", function(ev) {
+      if (ev && ev.data && ev.data.type === "SBX_ERR") {
+        state.lastSandboxError = ev.data.msg || "Runtime error";
+        var b = document.getElementById("sandboxErrorBanner"), f = document.getElementById("sandboxFixBugBtn");
+        if (b) { b.textContent = "🚨 Sandbox Error: " + state.lastSandboxError; b.classList.remove("hidden"); }
+        if (f) f.classList.remove("hidden");
+      }
+    });
+    function openSandboxPreview(cid) {
+      var item = state.codeStore[cid]; if (!item) return;
+      var code = item.code;
+      if (String(item.lang).toLowerCase() !== "html" && code.toLowerCase().indexOf("<html") === -1) code = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><script src=\"https://cdn.tailwindcss.com\"><" + "/script></head><body class=\"bg-slate-950 text-slate-100 p-4 font-mono text-xs\"><pre class=\"whitespace-pre-wrap\">" + escapeHtml(code) + "</pre></body></html>";
+      state.lastSandboxCode = code; state.lastSandboxError = "";
+      document.getElementById("sandboxTitle").textContent = "▶️ " + item.filename;
+      document.getElementById("sandboxErrorBanner").classList.add("hidden");
+      document.getElementById("sandboxFixBugBtn").classList.add("hidden");
+      document.getElementById("sandboxModal").classList.remove("hidden");
+      document.getElementById("sandboxFrame").srcdoc = buildSandboxSrcdoc(code);
+    }
+
+    function saveCurrentSession() {
+      if (!state.messages.length) return;
+      if (!state.currentSessionId) state.currentSessionId = "s_" + Date.now();
+      var title = (state.messages.find(function(m) { return m.role === "user" && m.text; }) || { text: "Architect Session" }).text.slice(0, 38);
+      var compact = state.messages.map(function(m) { return { role: m.role, text: m.text, stage: m.stage || "", provider: m.provider || "", lexiconActive: Boolean(m.lexiconActive), isLocal: Boolean(m.isLocal) }; });
+      var idx = state.sessions.findIndex(function(s) { return s.id === state.currentSessionId; });
+      if (idx >= 0) state.sessions[idx] = { id: state.currentSessionId, title: title, messages: compact };
+      else state.sessions.unshift({ id: state.currentSessionId, title: title, messages: compact });
+      if (state.sessions.length > 20) state.sessions = state.sessions.slice(0, 20);
+      safeStore.set("ca_sessions", JSON.stringify(state.sessions));
+    }
+    function renderDrawerSessions() {
+      var box = document.getElementById("savedSessionsList"); if (!box) return;
+      if (!state.sessions.length) { box.innerHTML = "<div class=\"text-xs py-6 text-center\" style=\"color: var(--text-muted);\">Abhi koi saved chat nahi hai.</div>"; return; }
+      box.innerHTML = state.sessions.map(function(s) {
+        return "<div class=\"flex items-center justify-between gap-1 p-2 rounded-xl border text-xs\" style=\"border-color: var(--border-subtle);\"><button type=\"button\" data-load-sess=\"" + escapeHtml(s.id) + "\" class=\"load-sess-btn flex-1 text-left truncate font-medium\">" + escapeHtml(s.title) + "</button><button type=\"button\" data-del-sess=\"" + escapeHtml(s.id) + "\" class=\"del-sess-btn px-1.5 py-0.5 rounded text-rose-400\">✕</button></div>";
+      }).join("");
+    }
+    function toggleDrawer(open) {
+      var drawer = document.getElementById("sideDrawer"), backdrop = document.getElementById("sideDrawerBackdrop");
+      if (open) { document.getElementById("drawerLexCount").textContent = getActiveLexiconWords().length.toLocaleString(); renderDrawerSessions(); backdrop.classList.remove("hidden"); drawer.style.transform = "translateX(0)"; }
+      else { backdrop.classList.add("hidden"); drawer.style.transform = "translateX(-100%)"; }
+    }
+    function startNewChat() { if (state.activeController) try { state.activeController.abort(); } catch (e) {} state.currentSessionId = null; state.messages = []; state.pendingMedia = []; renderMediaStrip(); renderChatMessages(); showToast("✎ New Session Ready"); }
+    function openSettingsModal() { document.getElementById("cfgGeminiKey").value = state.geminiKey; document.getElementById("cfgOpenRouterKey").value = state.openRouterKey; document.getElementById("cfgGroqKey").value = state.groqKey; document.getElementById("settingsTestResult").classList.add("hidden"); document.getElementById("settingsModal").classList.remove("hidden"); }
+
+    function renderLexiconModal() {
+      var active = getActiveLexiconWords();
+      document.getElementById("lexModalActiveCount").textContent = active.length.toLocaleString();
+      var rBar = document.getElementById("lexRestoreBar"), rInfo = document.getElementById("lexRemovedInfo");
+      if (state.removedWords.length > 0) { rBar.classList.remove("hidden"); rInfo.textContent = state.removedWords.length + " hidden"; } else { rBar.classList.add("hidden"); }
+      var letters = ["ALL","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","Y","Z"];
+      document.getElementById("lexLetterPills").innerHTML = letters.map(function(L) {
+        return "<button type=\"button\" data-lex-letter=\"" + L + "\" class=\"lex-letter-btn px-2.5 py-1 rounded-full text-[11px] shrink-0 " + (state.lexFilterLetter === L ? "bg-amber-400 text-slate-950 font-extrabold" : "bg-slate-800 text-slate-300 font-semibold") + "\">" + L + "</button>";
+      }).join("");
+      var q = document.getElementById("lexSearchInput").value.trim().toLowerCase();
+      var filtered = active.filter(function(w) { return (state.lexFilterLetter === "ALL" || w.charAt(0).toUpperCase() === state.lexFilterLetter) && (!q || w.indexOf(q) !== -1); });
+      document.getElementById("lexWordsGrid").innerHTML = filtered.slice(0, 360).map(function(w, idx) {
+        return "<div class=\"flex items-center justify-between px-2.5 py-1.5 rounded-xl border text-xs\" style=\"background-color: var(--bg-elevated); border-color: var(--border-subtle);\"><span class=\"truncate\"><span class=\"font-mono-code text-[10px] text-slate-400 mr-1\">#" + String(idx + 1).padStart(4, "0") + "</span><strong>" + escapeHtml(w) + "</strong></span><button type=\"button\" data-rem-word=\"" + escapeHtml(w) + "\" class=\"rem-word-btn ml-1 w-5 h-5 rounded-full bg-rose-500/20 text-rose-300 font-bold text-xs flex items-center justify-center shrink-0\">×</button></div>";
+      }).join("");
+    }
+    function copyTextSafe(txt) { try { var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.left = "-9999px"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); return true; } catch (e) { return false; } }
+
+    document.addEventListener("click", function(ev) {
+      var target = ev.target.closest("button"); if (!target) return;
+      if (target.id === "drawerBtn") { toggleDrawer(true); return; }
+      if (target.id === "closeDrawerBtn" || target.id === "sideDrawerBackdrop") { toggleDrawer(false); return; }
+      if (target.id === "apiStatusPill" || target.classList.contains("open-api-inline-btn")) { openSettingsModal(); return; }
+      if (target.id === "drawerApiBtn") { toggleDrawer(false); openSettingsModal(); return; }
+      if (target.id === "closeSettingsBtn") { document.getElementById("settingsModal").classList.add("hidden"); return; }
+      if (target.id === "newChatBtn" || target.id === "drawerNewChatBtn") { toggleDrawer(false); startNewChat(); return; }
+      if (target.id === "themeToggleBtn") { applyTheme(state.theme === "dark" ? "light" : "dark"); return; }
+      if (target.id === "closeDiagBtn") { document.getElementById("diagBanner").classList.add("hidden"); return; }
+      if (target.id === "planFirstChip") { state.planFirst = !state.planFirst; safeStore.set("ca_plan_first", String(state.planFirst)); syncUIState(); showToast(state.planFirst ? "💬 Plan First ON" : "⚡ Direct Code ON"); return; }
+      if (target.id === "architectChip") { state.architectPlan = !state.architectPlan; safeStore.set("ca_arch_plan", String(state.architectPlan)); syncUIState(); return; }
+      if (target.id === "multiFileChip") { state.multiFile = !state.multiFile; safeStore.set("ca_multi_file", String(state.multiFile)); syncUIState(); return; }
+      if (target.id === "openLexPlusBtn" || target.id === "drawerLexBtn") { toggleDrawer(false); renderLexiconModal(); document.getElementById("lexiconModal").classList.remove("hidden"); return; }
+      if (target.id === "closeLexiconBtn") { document.getElementById("lexiconModal").classList.add("hidden"); return; }
+      if (target.id === "copyLexArrayBtn") { if (copyTextSafe(JSON.stringify(getActiveLexiconWords()))) showToast("📋 Copied!"); return; }
+      if (target.id === "restoreLexWordsBtn") { state.removedWords = []; safeStore.set("ca_removed_words", "[]"); renderLexiconModal(); return; }
+      if (target.classList.contains("starter-card")) { sendMessage(target.getAttribute("data-prompt"), false); return; }
+      if (target.classList.contains("approve-opt-btn")) { sendMessage(target.getAttribute("data-approve"), true); return; }
+      if (target.classList.contains("rem-media-btn")) { state.pendingMedia.splice(parseInt(target.getAttribute("data-rem-media"), 10), 1); renderMediaStrip(); return; }
+      if (target.classList.contains("code-copy-btn")) { var c1 = state.codeStore[target.getAttribute("data-copy-code")]; if (c1 && copyTextSafe(c1.code)) showToast("📋 Copied " + c1.filename); return; }
+      if (target.classList.contains("code-save-btn")) { var c2 = state.codeStore[target.getAttribute("data-save-code")]; if (c2) { var u = URL.createObjectURL(new Blob([c2.code], { type: "text/plain;charset=utf-8" })); var a = document.createElement("a"); a.href = u; a.download = c2.filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast("⬇️ Saved"); } return; }
+      if (target.classList.contains("code-run-btn")) { openSandboxPreview(target.getAttribute("data-run-code")); return; }
+      if (target.classList.contains("zip-dl-btn")) { downloadZipArchive(state.codeStore[target.getAttribute("data-zip-key")]); return; }
+      if (target.id === "sandboxCloseBtn") { document.getElementById("sandboxFrame").srcdoc = ""; document.getElementById("sandboxModal").classList.add("hidden"); return; }
+      if (target.id === "sandboxViewportBtn") { state.sandboxMobileMode = !state.sandboxMobileMode; var fr = document.getElementById("sandboxFrame"); fr.style.width = state.sandboxMobileMode ? "375px" : "100%"; target.textContent = state.sandboxMobileMode ? "🖥️ Desktop" : "📱 Mobile"; return; }
+      if (target.id === "sandboxReloadBtn") { document.getElementById("sandboxErrorBanner").classList.add("hidden"); document.getElementById("sandboxFixBugBtn").classList.add("hidden"); document.getElementById("sandboxFrame").srcdoc = buildSandboxSrcdoc(state.lastSandboxCode); return; }
+      if (target.id === "sandboxFixBugBtn") { document.getElementById("sandboxModal").classList.add("hidden"); sendMessage("Fix Bug (Auto-Patch): Live HTML Sandbox runtime error:\n" + state.lastSandboxError + "\n\nFix this and return the complete patched code:\n\n" + state.lastSandboxCode.slice(0, 22000), true); return; }
+      if (target.classList.contains("lex-letter-btn")) { state.lexFilterLetter = target.getAttribute("data-lex-letter") || "ALL"; renderLexiconModal(); return; }
+      if (target.classList.contains("rem-word-btn")) { var rw = target.getAttribute("data-rem-word"); if (rw && state.removedWords.indexOf(rw) === -1) { state.removedWords.push(rw); safeStore.set("ca_removed_words", JSON.stringify(state.removedWords)); renderLexiconModal(); } return; }
+      if (target.classList.contains("load-sess-btn")) { var sObj = state.sessions.find(function(x) { return x.id === target.getAttribute("data-load-sess"); }); if (sObj) { state.currentSessionId = sObj.id; state.messages = sObj.messages || []; toggleDrawer(false); renderChatMessages(); } return; }
+      if (target.classList.contains("del-sess-btn")) { state.sessions = state.sessions.filter(function(x) { return x.id !== target.getAttribute("data-del-sess"); }); safeStore.set("ca_sessions", JSON.stringify(state.sessions)); renderDrawerSessions(); return; }
+      if (target.id === "saveSettingsBtn") {
+        state.geminiKey = document.getElementById("cfgGeminiKey").value.trim();
+        state.openRouterKey = document.getElementById("cfgOpenRouterKey").value.trim();
+        state.groqKey = document.getElementById("cfgGroqKey").value.trim();
+        safeStore.set("ca_gemini_key", state.geminiKey); safeStore.set("ca_openrouter_key", state.openRouterKey); safeStore.set("ca_groq_key", state.groqKey);
+        syncUIState(); document.getElementById("settingsModal").classList.add("hidden"); showToast("💾 Settings Saved!"); return;
+      }
+      if (target.id === "testSettingsBtn") {
+        state.geminiKey = document.getElementById("cfgGeminiKey").value.trim();
+        state.openRouterKey = document.getElementById("cfgOpenRouterKey").value.trim();
+        state.groqKey = document.getElementById("cfgGroqKey").value.trim();
+        var rBox = document.getElementById("settingsTestResult"); rBox.classList.remove("hidden"); rBox.className = "p-2.5 rounded-xl text-xs bg-sky-500/20 text-sky-200"; rBox.textContent = "⏳ Testing...";
+        callSingleTurnAI([{ role: "user", parts: [{ text: "Reply OK" }] }], "Reply only OK.", null, "CHAT", false, "Hi").then(function(r) {
+          rBox.className = r.isLocal ? "p-2.5 rounded-xl text-xs bg-amber-500/20 text-amber-200" : "p-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300";
+          rBox.textContent = r.isLocal ? "⚡ Cloud key not active yet." : ("✅ Connected via " + r.provider + "!");
+        }); return;
+      }
+      if (target.id === "voiceBtn") {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { showToast("🎙️ Voice not supported"); return; }
+        var recog = new SR(); recog.lang = "en-IN"; recog.onresult = function(e) { var pi = document.getElementById("promptInput"); if (pi) pi.value = (pi.value ? pi.value + " " : "") + e.results[0][0].transcript; }; recog.start(); showToast("🎙️ Listening...");
+      }
+    });
+
+    document.getElementById("photoPickerInput").addEventListener("change", function(e) { handlePhotoSelect(e.target.files); e.target.value = ""; });
+    document.getElementById("videoPickerInput").addEventListener("change", function(e) { handleVideoSelect(e.target.files); e.target.value = ""; });
+    document.getElementById("lexSearchInput").addEventListener("input", renderLexiconModal);
+    document.getElementById("engineSelect").addEventListener("change", function(e) { state.engine = e.target.value; safeStore.set("ca_engine", state.engine); });
+    document.getElementById("langSelect").addEventListener("change", function(e) { state.lang = e.target.value; safeStore.set("ca_lang", state.lang); });
+
+    applyTheme(state.theme);
+    document.getElementById("engineSelect").value = state.engine;
+    document.getElementById("langSelect").value = state.lang;
+    syncUIState();
+
+    // Auto-detect Render Server Environment Variables on boot
+    fetch("/api/health").then(function(r) { return r.json(); }).then(function(d) {
+      if (d && d.server_ai_ready) { state.serverAiReady = true; syncUIState(); }
+    }).catch(function() {});
+  </script>
+</body>
+</html>
