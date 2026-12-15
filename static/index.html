@@ -1,204 +1,360 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#060913" />
+  <meta name="theme-color" content="#FFFFFF" />
   <link rel="manifest" href="/manifest.json" />
-  <title>CodeArchitect AI — Principal Software Architect Studio</title>
+  <title>CodeAI — Principal Software Architect</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-main: #060913; --bg-surface: #0F172A; --bg-elevated: #162038; --bg-dock: #090D16;
-      --bg-user-bubble: #1E293B; --text-primary: #F8FAFC; --text-secondary: #94A3B8; --text-muted: #64748B;
-      --border-subtle: rgba(148, 163, 184, 0.16); --accent-gold: #F59E0B; --accent-blue: #38BDF8;
-      --accent-emerald: #10B981; --code-bg: #070B14; --code-header: #0E1525;
-    }
-    html[data-theme="light"] {
-      --bg-main: #F8FAFC; --bg-surface: #FFFFFF; --bg-elevated: #F1F5F9; --bg-dock: #FFFFFF;
-      --bg-user-bubble: #E2E8F0; --text-primary: #0F172A; --text-secondary: #475569; --text-muted: #64748B;
-      --border-subtle: rgba(15, 23, 42, 0.12); --accent-gold: #D97706; --accent-blue: #0284C7;
-      --accent-emerald: #059669; --code-bg: #0F172A; --code-header: #1E293B;
-    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-main); color: var(--text-primary); }
-    .font-royal { font-family: "Cinzel", Georgia, serif; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #FFFFFF; color: #0D0D0D;
+    }
     .font-mono-code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    #topHeader { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; overflow: hidden; position: sticky; top: 0; z-index: 30; background-color: var(--bg-main); border-bottom: 1px solid var(--border-subtle); }
-    #headerLeft, #headerRight { display: flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap; }
-    #drawerBtn { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-primary); cursor: pointer; }
-    #brandLogo { font-size: 13px; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; letter-spacing: -0.02em; flex-shrink: 0; }
-    #apiStatusPill { padding: 4px 7px; font-size: 10.5px; font-weight: 700; border-radius: 9999px; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
-    #engineSelect { height: 30px; max-width: 84px; padding: 0 5px; font-size: 10.5px; font-weight: 700; border-radius: 9999px; border: 1px solid var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-primary); outline: none; flex-shrink: 0; white-space: nowrap; }
-    .header-icon-btn { width: 30px; height: 30px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 13px; border: 1px solid var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-primary); flex-shrink: 0; cursor: pointer; }
-    #chatScrollArea { height: calc(100dvh - 52px); overflow-y: auto; overflow-x: hidden; padding-bottom: 205px !important; scroll-behavior: smooth; }
-    #bottomDock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background-color: var(--bg-dock); border-top: 1px solid var(--border-subtle); box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.35); padding-bottom: env(safe-area-inset-bottom, 6px); }
     .offscreen-picker { position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    .royal-card { background: linear-gradient(145deg, rgba(245, 158, 11, 0.13), rgba(15, 23, 42, 0.88)); border: 1.5px solid rgba(245, 158, 11, 0.55); box-shadow: 0 8px 28px rgba(245, 158, 11, 0.12); }
-    html[data-theme="light"] .royal-card { background: linear-gradient(145deg, rgba(254, 243, 199, 0.92), rgba(255, 255, 255, 0.98)); border: 1.5px solid rgba(217, 119, 6, 0.5); }
-    .cyber-law-card { background: linear-gradient(145deg, rgba(153, 27, 27, 0.28), rgba(69, 10, 10, 0.48)); border: 1.25px solid rgba(248, 113, 113, 0.45); color: #FECACA; }
-    html[data-theme="light"] .cyber-law-card { background: linear-gradient(145deg, #FEF2F2, #FEE2E2); border: 1.25px solid #F87171; color: #7F1D1D; }
-    @keyframes pulseBounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; } 40% { transform: scale(1.1); opacity: 1; } }
-    .typing-dot { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background-color: #38BDF8; animation: pulseBounce 1.2s infinite ease-in-out; }
+
+    #topHeader {
+      height: 58px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; background-color: #FFFFFF; position: sticky; top: 0; z-index: 30;
+    }
+    .circle-icon-btn {
+      width: 40px; height: 40px; border-radius: 9999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background-color: #FFFFFF; border: 1px solid #EFEFEF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); color: #0D0D0D; cursor: pointer;
+    }
+    .circle-icon-btn:hover { background-color: #F7F7F8; }
+    .pro-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9999px;
+      background-color: #EFF6FF; color: #1D4ED8; font-size: 13.5px; font-weight: 600; border: none; cursor: pointer;
+    }
+    .pro-pill:hover { background-color: #DBEAFE; }
+
+    #chatScrollArea {
+      height: calc(100dvh - 58px); overflow-y: auto; overflow-x: hidden;
+      padding-bottom: 126px; scroll-behavior: smooth; background-color: #FFFFFF;
+    }
+    #bottomDock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: linear-gradient(to top, #FFFFFF 80%, rgba(255, 255, 255, 0));
+      padding: 6px 14px calc(env(safe-area-inset-bottom, 10px) + 8px);
+    }
+    .composer-pill {
+      display: flex; align-items: flex-end; gap: 8px;
+      background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 28px;
+      padding: 7px 8px 7px 10px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+    .composer-pill:focus-within { border-color: #D1D5DB; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09); }
+
+    /* Bottom Sheet (+ Menu) */
+    #plusSheet {
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -8px 36px rgba(0, 0, 0, 0.16);
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #plusSheet.open { transform: translateY(0); }
+
+    .sheet-card {
+      width: 92px; height: 86px; border-radius: 24px;
+      background-color: #F4F4F5; color: #18181B;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      flex-shrink: 0; cursor: pointer; font-size: 13px; font-weight: 500; border: none;
+    }
+    .sheet-card:active { background-color: #E4E4E7; }
+
+    .sheet-row {
+      width: 100%; display: flex; align-items: center; gap: 14px;
+      padding: 11px 14px; border-radius: 14px; background: transparent; border: none;
+      text-align: left; cursor: pointer;
+    }
+    .sheet-row:hover { background-color: #F4F4F5; }
+
+    @keyframes pulseDot { 0%, 80%, 100% { transform: scale(0.65); opacity: 0.35; } 40% { transform: scale(1); opacity: 1; } }
+    .typing-dot { display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background-color: #0D0D0D; animation: pulseDot 1.2s infinite ease-in-out; }
     .typing-dot:nth-child(2) { animation-delay: 0.2s; }
     .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    #sideDrawer { background-color: #FFFFFF; box-shadow: 4px 0 28px rgba(0, 0, 0, 0.12); }
+    .drawer-nav-item {
+      width: 100%; display: flex; align-items: center; gap: 14px; padding: 11px 14px; border-radius: 12px;
+      font-size: 15px; font-weight: 500; color: #0D0D0D; background: transparent; border: none; text-align: left; cursor: pointer;
+    }
+    .drawer-nav-item:hover { background-color: #F4F4F5; }
   </style>
 </head>
 <body>
-  <div id="diagBanner" class="hidden fixed top-14 left-2 right-2 z-50 rounded-xl bg-red-950/95 border border-red-400 text-red-100 px-3 py-2 text-xs shadow-2xl flex items-center justify-between gap-2">
-    <span id="diagText" class="font-mono-code break-all"></span>
-    <button type="button" id="closeDiagBtn" class="px-2 py-1 rounded-lg bg-red-800 text-white font-bold shrink-0">✕</button>
-  </div>
-  <div id="toastPill" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-amber-400/50 text-amber-200 text-xs font-semibold shadow-xl whitespace-nowrap"></div>
+  <div id="toastPill" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-neutral-900 text-white text-xs font-medium shadow-lg whitespace-nowrap"></div>
 
+  <!-- Hidden Working Pickers (Photos, Camera, All Files) -->
   <input id="photoPickerInput" class="offscreen-picker" type="file" accept="image/*" multiple />
-  <input id="videoPickerInput" class="offscreen-picker" type="file" accept="video/*,.mp4,.mkv,.webm,.mov,.3gp" multiple />
+  <input id="cameraPickerInput" class="offscreen-picker" type="file" accept="image/*" capture="environment" />
+  <input id="filePickerInput" class="offscreen-picker" type="file" accept=".pdf,.txt,.csv,.json,.md,.py,.js,.ts,.html,.css,.xml,.yaml,.yml,.sql,.mq5,.log,text/*,application/pdf" multiple />
 
+  <!-- Top Header -->
   <header id="topHeader">
-    <div id="headerLeft">
-      <button type="button" id="drawerBtn" aria-label="Menu">≡</button>
-      <span id="brandLogo">
-        <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-code font-extrabold text-[10.5px]">&lt;/&gt;</span>
-        <span>Code<span class="text-amber-400">AI</span></span>
-      </span>
+    <div class="flex items-center gap-2.5">
+      <button type="button" id="drawerBtn" class="circle-icon-btn" aria-label="Menu">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="9" x2="20" y2="9"></line>
+          <line x1="4" y1="15" x2="15" y2="15"></line>
+        </svg>
+      </button>
+      <button type="button" id="modelPillBtn" class="pro-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+        <span id="modelPillLabel">CodeAI Pro</span>
+      </button>
     </div>
-    <div id="headerRight">
-      <button type="button" id="apiStatusPill" class="border border-amber-400/50 bg-amber-500/15 text-amber-300">🔌 API</button>
-      <select id="engineSelect" aria-label="AI Engine">
-        <option value="auto">⚡ Auto</option>
-        <option value="gemini">Gemini 2.5</option>
-        <option value="groq">Groq Fast</option>
-        <option value="deepseek">DeepSeek</option>
-        <option value="claude">Claude 4</option>
-      </select>
-      <button type="button" id="newChatBtn" class="header-icon-btn" title="New Chat">✎</button>
-      <button type="button" id="themeToggleBtn" class="header-icon-btn" title="Toggle Theme">☀️</button>
-    </div>
+    <button type="button" id="newChatTopBtn" class="circle-icon-btn" title="New Chat">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+    </button>
   </header>
 
-  <main id="chatScrollArea" class="px-3 sm:px-6 pt-3">
-    <div class="max-w-3xl mx-auto">
-      <section id="welcomeScreen" class="py-2 space-y-3.5">
-        <div class="royal-card rounded-2xl p-3.5 text-center space-y-1">
-          <div class="text-[10px] font-bold tracking-widest uppercase text-amber-400">👑 CRAFTED &amp; DEVELOPED BY 👑</div>
-          <h2 class="font-royal text-lg sm:text-2xl font-extrabold tracking-wide text-amber-300">SHAIKH SHAHBAZ</h2>
-          <p class="text-[11px] font-medium" style="color: var(--text-secondary);">Principal Software Architect • <span class="text-sky-400 font-semibold">CodeArchitect AI</span></p>
-        </div>
-        <div class="text-center space-y-1 px-1">
-          <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight">Kya plan, audit ya build karna hai, <span class="text-sky-400">Architect?</span></h1>
-          <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">Pehle baat samjhein &amp; 3 solutions compare karein (<span class="text-emerald-400 font-semibold">💬 Plan First</span>), aur approve karte hi 65K-Token Zero-Truncation Code, Live Sandbox Auto-Debugger &amp; clean 2,047 A–Z Lexicon paayein.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-          <button type="button" data-prompt="Mujhe ek modern Full-Stack Login, OTP verification aur KPI Analytics Dashboard web app banana hai. Pehle 3 best architecture options samjhao." class="starter-card text-left p-3 rounded-2xl border transition hover:border-amber-400/60" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
-            <div class="text-xs font-bold text-amber-400">🔐 Full-Stack Auth + Dashboard</div>
-            <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Login, OTP, SHA-256 security &amp; live KPI dashboard</div>
-          </button>
-          <button type="button" data-prompt="Mujhe MetaTrader 5 ke liye XAUUSD Gold Breakout + ATR Trailing Stop Expert Advisor (.mq5) banana hai. Pehle strategy aur risk parameters discuss karein." class="starter-card text-left p-3 rounded-2xl border transition hover:border-sky-400/60" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
-            <div class="text-xs font-bold text-sky-400">📈 MQL5 Gold Breakout EA</div>
-            <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">XAUUSD range breakout + ATR trailing stop (.mq5)</div>
-          </button>
-          <button type="button" data-prompt="Ek high-level Python Async API Worker & Network Diagnostics CLI tool design karna hai. Pehle 3 architectural approaches batao." class="starter-card text-left p-3 rounded-2xl border transition hover:border-emerald-400/60" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
-            <div class="text-xs font-bold text-emerald-400">🐍 Python Automation &amp; API</div>
-            <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Async API worker, diagnostics &amp; CLI runner</div>
-          </button>
-          <button type="button" data-prompt="Mere clean 2,047 A-Z Lexicon words ka use karke ek offline interactive Smart Word Explorer, Flashcard aur Passphrase Strength Analyzer app banao." class="starter-card text-left p-3 rounded-2xl border transition hover:border-purple-400/60" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
-            <div class="text-xs font-bold text-purple-400">📚 2,047-Word Lexicon Studio</div>
-            <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Build an offline app using your clean 2,047 A–Z words</div>
-          </button>
-        </div>
+  <!-- Main Chat Canvas -->
+  <main id="chatScrollArea" class="px-4">
+    <div class="max-w-3xl mx-auto min-h-full flex flex-col">
+      <section id="welcomeScreen" class="flex-1 flex flex-col items-center justify-center py-24 text-center">
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">What can I help with?</h1>
+        <p class="text-xs text-neutral-400 mt-2">CodeArchitect AI • Crafted by Shaikh Shahbaz</p>
       </section>
-      <div id="chatMessages" class="space-y-4"></div>
+      <div id="chatMessages" class="space-y-6 py-4"></div>
     </div>
   </main>
 
-  <footer id="bottomDock" class="px-2.5 sm:px-4 pt-2 pb-1.5">
+  <!-- Bottom Floating Pill Dock -->
+  <footer id="bottomDock">
     <div class="max-w-3xl mx-auto space-y-1.5">
-      <div id="mediaPreviewStrip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <label for="photoPickerInput" class="cursor-pointer shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-300 flex items-center gap-1">📷 <span>Photo</span></label>
-        <label for="videoPickerInput" class="cursor-pointer shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-sky-500/40 bg-sky-500/15 text-sky-300 flex items-center gap-1">🎬 <span>Video</span></label>
-        <button type="button" id="planFirstChip" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-emerald-500/50 bg-emerald-500/20 text-emerald-300 flex items-center gap-1">💬 Plan First</button>
-        <button type="button" id="architectChip" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-pink-500/40 bg-pink-500/15 text-pink-300 flex items-center gap-1">🧠 Architect Plan</button>
-        <button type="button" id="multiFileChip" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-500/40 bg-slate-500/15 text-slate-300 flex items-center gap-1">📦 Multi-File</button>
+      <!-- Active Mode Chip + Attached Files/Photos Strip -->
+      <div id="activeModeBar" class="hidden flex items-center gap-2 px-1">
+        <span id="activeModeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
+          <span id="activeModeText"></span>
+          <button type="button" id="clearModeBtn" class="ml-1 text-blue-500 hover:text-blue-800 font-bold">✕</button>
+        </span>
       </div>
-      <div class="flex items-end gap-2 rounded-3xl px-3 py-1.5 border shadow-lg" style="background-color: var(--bg-surface); border-color: rgba(56, 189, 248, 0.35);">
-        <button type="button" id="openLexPlusBtn" title="Browse 2,047 A-Z Lexicon" class="w-8 h-8 rounded-full flex items-center justify-center text-lg font-bold shrink-0 hover:bg-slate-700/40" style="color: var(--text-secondary);">+</button>
-        <textarea id="promptInput" rows="1" placeholder="Baat karein ya idea batayein..." class="w-full bg-transparent border-0 outline-none resize-none text-sm leading-5 py-1.5 max-h-28" style="color: var(--text-primary);"></textarea>
-        <button type="button" id="voiceBtn" title="Voice Input" class="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 hover:bg-slate-700/40 text-sky-400">🎙️</button>
-        <button type="button" id="sendBtn" title="Send Message" class="w-9 h-9 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-extrabold text-base flex items-center justify-center shrink-0 shadow-md transition cursor-pointer">↑</button>
-      </div>
-      <div class="text-center text-[10px] tracking-wide truncate" style="color: var(--text-muted);">
-        IT Act 2000 &amp; BNS Protected • Crafted by <span class="text-amber-400 font-bold">SHAIKH SHAHBAZ</span> • Inspired by Dr. Mariya Anjum
+      <div id="mediaPreviewStrip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 px-1"></div>
+
+      <!-- Composer Pill -->
+      <div class="composer-pill">
+        <button type="button" id="plusMenuBtn" class="w-9 h-9 rounded-full flex items-center justify-center text-neutral-700 hover:bg-neutral-100 shrink-0 cursor-pointer" title="Add Files & Tools">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <textarea id="promptInput" rows="1" placeholder="Ask CodeAI" class="w-full bg-transparent border-0 outline-none resize-none text-[15px] leading-6 py-1.5 max-h-32 text-neutral-900 placeholder-neutral-400"></textarea>
+
+        <button type="button" id="voiceBtn" class="w-9 h-9 rounded-full flex items-center justify-center text-neutral-700 hover:bg-neutral-100 shrink-0 cursor-pointer" title="Voice Input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+
+        <button type="button" id="sendBtn" class="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white flex items-center justify-center shrink-0 transition cursor-pointer shadow-sm" title="Send">
+          <svg id="sendIconWave" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line><line x1="8" y1="9" x2="8" y2="15"></line><line x1="16" y1="9" x2="16" y2="15"></line><line x1="4" y1="11" x2="4" y2="13"></line><line x1="20" y1="11" x2="20" y2="13"></line>
+          </svg>
+          <svg id="sendIconArrow" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+        </button>
       </div>
     </div>
   </footer>
 
-  <!-- Side Drawer -->
-  <div id="sideDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/65"></div>
-  <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[86vw] -translate-x-full transition-transform duration-200 border-r flex flex-col" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
-    <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
-      <div><div class="font-bold text-sm">CodeArchitect <span class="text-amber-400">AI</span></div><div class="text-[11px]" style="color: var(--text-muted);">Principal Studio • Shaikh Shahbaz</div></div>
-      <button type="button" id="closeDrawerBtn" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm bg-slate-800/60 text-slate-200">✕</button>
+  <!-- Bottom Sheet (+ Tools & File Upload Menu — Exact Screenshot Style) -->
+  <div id="plusSheetBackdrop" class="hidden fixed inset-0 z-50 bg-black/40"></div>
+  <div id="plusSheet" class="fixed left-0 right-0 bottom-0 z-[60] bg-white max-h-[82dvh] flex flex-col max-w-2xl mx-auto">
+    <div class="pt-3 pb-2 flex justify-center">
+      <div class="w-10 h-1 rounded-full bg-neutral-300"></div>
     </div>
-    <div class="p-3 space-y-2 border-b" style="border-color: var(--border-subtle);">
-      <button type="button" id="drawerNewChatBtn" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow">✎ New Architect Session</button>
-      <button type="button" id="drawerApiBtn" class="w-full py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between" style="background-color: var(--bg-elevated); border-color: var(--border-subtle);"><span>🔌 API &amp; Server Status</span><span id="drawerConnBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Ready</span></button>
-      <button type="button" id="drawerLexBtn" class="w-full py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between" style="background-color: var(--bg-elevated); border-color: var(--border-subtle);"><span>📚 A–Z Lexicon (<span id="drawerLexCount">2,047</span>)</span><span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">Clean</span></button>
-      <div class="flex items-center justify-between px-3 py-2 rounded-xl border text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle);">
-        <span class="font-semibold">🌐 Language</span>
-        <select id="langSelect" class="bg-transparent font-bold text-amber-400 outline-none">
-          <option value="Hinglish">Hinglish</option><option value="Hindi">Hindi</option><option value="English">English</option><option value="Marathi">Marathi</option><option value="Urdu">Urdu</option>
-        </select>
-      </div>
-    </div>
-    <div class="px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Saved Conversations</div>
-    <div id="savedSessionsList" class="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5"></div>
-    <div class="p-3 border-t text-[11px] text-center" style="border-color: var(--border-subtle); color: var(--text-muted);">👑 SHAIKH SHAHBAZ • Inspired by Dr. Mariya Anjum</div>
-  </aside>
 
-  <!-- API Settings Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
-    <div class="w-full max-w-lg max-h-[90dvh] rounded-2xl border flex flex-col overflow-hidden shadow-2xl" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
-      <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
-        <h3 class="font-bold text-sm">🔌 API &amp; Server Quick-Connect</h3>
-        <button type="button" id="closeSettingsBtn" class="w-8 h-8 rounded-lg bg-slate-800/70 text-slate-200 text-xs">✕</button>
+    <div class="overflow-y-auto px-4 pb-6 space-y-4">
+      <!-- Top Horizontal Rounded Cards: Photos, Camera, Files, Notebook, Map -->
+      <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1">
+        <label for="photoPickerInput" class="sheet-card">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Photos</span>
+        </label>
+
+        <label for="cameraPickerInput" class="sheet-card">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Camera</span>
+        </label>
+
+        <label for="filePickerInput" class="sheet-card">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          <span>Files</span>
+        </label>
+
+        <button type="button" id="sheetNotebookBtn" class="sheet-card">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Notebook</span>
+        </button>
+
+        <button type="button" id="sheetMapBtn" class="sheet-card">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span>Map</span>
+        </button>
       </div>
-      <div class="p-4 overflow-y-auto space-y-3 text-xs">
-        <div class="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-200 leading-relaxed">
-          <strong>Render Backend Ready:</strong> Agar aapne Render Environment Variables mein <code>GEMINI_API_KEY</code> ya <code>GROQ_API_KEY</code> daali hai, toh yahan kuch daalne ki zarurat nahi — app seedha server se live chalega! Chahein toh neeche backup keys bhi save kar sakte hain.
-        </div>
-        <div><label class="block font-semibold mb-1">Google Gemini API Key (AIzaSy...)</label><input id="cfgGeminiKey" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border outline-none font-mono-code text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);" /></div>
-        <div><label class="block font-semibold mb-1">Groq API Key (gsk_...)</label><input id="cfgGroqKey" type="password" placeholder="gsk_..." class="w-full px-3 py-2 rounded-xl border outline-none font-mono-code text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);" /></div>
-        <div><label class="block font-semibold mb-1">OpenRouter API Key (sk-or-v1-...)</label><input id="cfgOpenRouterKey" type="password" placeholder="sk-or-v1-..." class="w-full px-3 py-2 rounded-xl border outline-none font-mono-code text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);" /></div>
-        <div id="settingsTestResult" class="hidden p-2.5 rounded-xl text-xs font-medium"></div>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button type="button" id="testSettingsBtn" class="flex-1 py-2.5 px-3 rounded-xl border border-sky-400/50 bg-sky-500/15 text-sky-300 font-bold">🔌 Test Connection</button>
-          <button type="button" id="saveSettingsBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-400 text-slate-950 font-bold">💾 Save &amp; Activate</button>
+
+      <!-- Vertical Feature List -->
+      <div class="space-y-0.5">
+        <button type="button" data-mode="create_image" class="mode-select-btn sheet-row">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <div><div class="text-[15px] font-medium text-neutral-900">Create images</div><div class="text-xs text-neutral-500">Visualise and edit</div></div>
+        </button>
+
+        <button type="button" data-mode="create_video" class="mode-select-btn sheet-row">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><path d="M7 4l2 4"/><path d="M15 4l2 4"/></svg>
+          <div><div class="text-[15px] font-medium text-neutral-900">Create videos</div><div class="text-xs text-neutral-500">Bring ideas to life</div></div>
+        </button>
+
+        <button type="button" data-mode="create_music" class="mode-select-btn sheet-row">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <div><div class="text-[15px] font-medium text-neutral-900">Create music</div><div class="text-xs text-neutral-500">Make audio tracks</div></div>
+        </button>
+
+        <button type="button" data-mode="canvas" class="mode-select-btn sheet-row">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <div><div class="text-[15px] font-medium text-neutral-900">Canvas</div><div class="text-xs text-neutral-500">Code, write or make slides</div></div>
+        </button>
+
+        <button type="button" data-mode="deep_research" class="mode-select-btn sheet-row">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <div><div class="text-[15px] font-medium text-neutral-900">Deep Research</div><div class="text-xs text-neutral-500">Get detailed reports</div></div>
+        </button>
+
+        <button type="button" data-mode="guided_learning" class="mode-select-btn sheet-row">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <div><div class="text-[15px] font-medium text-neutral-900">Guided Learning</div><div class="text-xs text-neutral-500">Get step-by-step help</div></div>
+        </button>
+
+        <!-- Personal Intelligence Toggle Row -->
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl">
+          <div class="flex items-center gap-3.5">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[15px] font-medium text-neutral-900">Personal Intelligence</span>
+                <span class="px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 text-[10.5px] font-semibold">Labs</span>
+              </div>
+              <div class="text-xs text-neutral-500">Personalise chat if helpful</div>
+            </div>
+          </div>
+          <button type="button" id="personalIntelToggle" class="w-12 h-7 rounded-full bg-blue-600 p-0.5 transition-colors flex items-center justify-end cursor-pointer">
+            <span id="personalIntelKnob" class="w-6 h-6 rounded-full bg-white shadow"></span>
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Lexicon Modal -->
-  <div id="lexiconModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
-    <div class="w-full max-w-2xl h-[88dvh] rounded-2xl border flex flex-col overflow-hidden shadow-2xl" style="background-color: var(--bg-surface); border-color: var(--border-subtle);">
-      <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border-subtle);">
-        <div><h3 class="font-bold text-sm">📚 A–Z Lexicon (<span id="lexModalActiveCount">2,047</span> Active)</h3><p class="text-[11px]" style="color: var(--text-muted);">"abandon" permanently excluded • Tap × on any word to remove</p></div>
-        <button type="button" id="closeLexiconBtn" class="w-8 h-8 rounded-lg bg-slate-800/70 text-slate-200 text-xs">✕</button>
+  <!-- Left Side Drawer -->
+  <div id="sideDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/35"></div>
+  <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 z-[55] w-[300px] max-w-[84vw] -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="px-5 pt-5 pb-3 flex items-center justify-between">
+      <span class="text-xl font-bold tracking-tight text-neutral-900">CodeAI</span>
+      <button type="button" id="drawerSearchToggleBtn" class="w-9 h-9 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-neutral-700">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+    </div>
+    <div id="drawerSearchBox" class="hidden px-4 pb-2">
+      <input id="chatSearchInput" type="text" placeholder="Search chats..." class="w-full px-3.5 py-2 rounded-xl bg-neutral-100 text-sm outline-none text-neutral-900" />
+    </div>
+    <div class="px-3 space-y-0.5">
+      <button type="button" data-mode="create_image" class="mode-select-btn drawer-nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Images</span>
+      </button>
+      <button type="button" id="drawerLibraryBtn" class="drawer-nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Library</span>
+      </button>
+      <button type="button" data-mode="canvas" class="mode-select-btn drawer-nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Projects &amp; Canvas</span>
+      </button>
+      <button type="button" id="drawerModelsBtn" class="drawer-nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span>AI Models</span>
+      </button>
+      <button type="button" id="drawerSandboxBtn" class="drawer-nav-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Live Sandbox</span>
+      </button>
+    </div>
+    <div class="mx-4 my-3 border-t border-neutral-200"></div>
+    <div id="savedSessionsList" class="flex-1 overflow-y-auto px-3 space-y-0.5"></div>
+    <div class="p-4 flex items-center justify-between gap-3 border-t border-neutral-100 bg-white">
+      <button type="button" id="drawerNewChatBtn" class="flex-1 py-2.5 px-5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <span>Chat</span>
+      </button>
+      <button type="button" id="drawerSettingsBtn" class="w-11 h-11 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-neutral-800 shrink-0 cursor-pointer" title="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.08H21a2 2 0 0 1 0 4h-.09c-.65.06-1.16.48-1.51 1.08z"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[65] bg-black/40 flex items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88dvh] rounded-2xl bg-white border border-neutral-200 flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-neutral-100 flex items-center justify-between">
+        <h3 class="font-semibold text-base text-neutral-900">Settings &amp; AI Models</h3>
+        <button type="button" id="closeSettingsBtn" class="w-8 h-8 rounded-full hover:bg-neutral-100 text-neutral-600 text-sm">✕</button>
       </div>
-      <div class="p-3 border-b space-y-2" style="border-color: var(--border-subtle);">
-        <div class="flex gap-2">
-          <input id="lexSearchInput" type="text" placeholder="Search word..." class="flex-1 px-3 py-2 rounded-xl border outline-none text-xs" style="background-color: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);" />
-          <button type="button" id="copyLexArrayBtn" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs shrink-0">📋 Copy JS Array</button>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <div id="serverStatusBanner" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">Checking Render server...</div>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-600 mb-1.5">AI Model Engine</label>
+          <select id="engineSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 text-sm outline-none">
+            <option value="auto">Auto (Gemini → Groq → OpenRouter)</option>
+            <option value="gemini">Gemini 2.5 Flash</option>
+            <option value="groq">Groq Fast (Llama 3.3 70B)</option>
+            <option value="deepseek">DeepSeek (OpenRouter)</option>
+            <option value="claude">Claude Sonnet 4 (OpenRouter)</option>
+          </select>
         </div>
-        <div id="lexRestoreBar" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-500/35 text-xs">
-          <span id="lexRemovedInfo" class="text-purple-200"></span>
-          <button type="button" id="restoreLexWordsBtn" class="px-2.5 py-1 rounded-lg bg-purple-500 text-white font-bold text-[11px]">♻️ Restore</button>
+        <div>
+          <label class="block text-xs font-semibold text-neutral-600 mb-1.5">Response Language</label>
+          <select id="langSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 text-sm outline-none">
+            <option value="Hinglish">Hinglish</option><option value="English">English</option><option value="Hindi">Hindi</option><option value="Marathi">Marathi</option><option value="Urdu">Urdu</option>
+          </select>
+        </div>
+        <div class="pt-2 border-t border-neutral-100 space-y-2.5">
+          <div class="text-xs font-semibold text-neutral-500">Optional Backup Keys</div>
+          <input id="cfgGeminiKey" type="password" placeholder="Gemini API Key (AIzaSy...)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
+          <input id="cfgGroqKey" type="password" placeholder="Groq API Key (gsk_...)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
+          <input id="cfgOpenRouterKey" type="password" placeholder="OpenRouter Key (sk-or-v1-...)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
+        </div>
+        <button type="button" id="saveSettingsBtn" class="w-full py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Library / Notebook Modal -->
+  <div id="lexiconModal" class="hidden fixed inset-0 z-[65] bg-black/40 flex items-center justify-center p-3">
+    <div class="w-full max-w-2xl h-[86dvh] rounded-2xl bg-white border border-neutral-200 flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-neutral-100 flex items-center justify-between">
+        <div><h3 class="font-semibold text-base text-neutral-900">Notebook &amp; Lexicon (<span id="lexModalActiveCount">2,040</span>)</h3><p class="text-xs text-neutral-500">"abandon" excluded</p></div>
+        <button type="button" id="closeLexiconBtn" class="w-8 h-8 rounded-full hover:bg-neutral-100 text-neutral-600 text-sm">✕</button>
+      </div>
+      <div class="p-3 border-b border-neutral-100 space-y-2">
+        <div class="flex gap-2">
+          <input id="lexSearchInput" type="text" placeholder="Search word..." class="flex-1 px-3.5 py-2 rounded-xl border border-neutral-200 bg-neutral-50 text-xs outline-none" />
+          <button type="button" id="copyLexArrayBtn" class="px-3.5 py-2 rounded-xl bg-neutral-900 text-white font-medium text-xs shrink-0">Copy Array</button>
         </div>
         <div id="lexLetterPills" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
@@ -206,20 +362,20 @@
     </div>
   </div>
 
-  <!-- Live HTML Sandbox Modal -->
-  <div id="sandboxModal" class="hidden fixed inset-0 z-50 bg-black/85 flex flex-col">
-    <div class="px-3 py-2.5 bg-slate-900 border-b border-slate-700 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span><span id="sandboxTitle" class="font-bold text-xs text-white truncate">Live HTML Sandbox</span></div>
+  <!-- Live Sandbox Modal -->
+  <div id="sandboxModal" class="hidden fixed inset-0 z-[65] bg-black/75 flex flex-col">
+    <div class="px-4 py-2.5 bg-white border-b border-neutral-200 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span><span id="sandboxTitle" class="font-semibold text-xs text-neutral-900 truncate">Live Preview</span></div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="sandboxViewportBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-amber-300 font-semibold text-xs">📱 Mobile</button>
-        <button type="button" id="sandboxFixBugBtn" class="hidden px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs shadow-lg">🔧 Fix Bug</button>
-        <button type="button" id="sandboxReloadBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-sky-300 font-semibold text-xs">↻</button>
-        <button type="button" id="sandboxCloseBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-bold text-xs">✕</button>
+        <button type="button" id="sandboxViewportBtn" class="px-2.5 py-1.5 rounded-lg bg-neutral-100 text-neutral-800 font-medium text-xs">📱 Mobile</button>
+        <button type="button" id="sandboxFixBugBtn" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold text-xs">🔧 Fix Bug</button>
+        <button type="button" id="sandboxReloadBtn" class="px-2.5 py-1.5 rounded-lg bg-neutral-100 text-neutral-800 font-medium text-xs">↻</button>
+        <button type="button" id="sandboxCloseBtn" class="px-2.5 py-1.5 rounded-lg bg-neutral-900 text-white font-semibold text-xs">✕</button>
       </div>
     </div>
-    <div id="sandboxErrorBanner" class="hidden px-3 py-2 bg-rose-950 border-b border-rose-500 text-rose-200 font-mono-code text-xs"></div>
-    <div class="flex-1 bg-slate-950 flex justify-center overflow-hidden">
-      <iframe id="sandboxFrame" title="Live Preview Sandbox" sandbox="allow-scripts allow-forms allow-modals allow-popups" class="w-full h-full border-0 bg-white transition-all duration-200"></iframe>
+    <div id="sandboxErrorBanner" class="hidden px-4 py-2 bg-rose-50 border-b border-rose-200 text-rose-700 font-mono-code text-xs"></div>
+    <div class="flex-1 bg-neutral-100 flex justify-center overflow-hidden">
+      <iframe id="sandboxFrame" title="Live Preview" sandbox="allow-scripts allow-forms allow-modals allow-popups" class="w-full h-full border-0 bg-white transition-all duration-200"></iframe>
     </div>
   </div>
 
@@ -230,16 +386,9 @@
       var mem = new Map();
       return {
         get: function(k) { try { var v = window.localStorage.getItem(k); if (v !== null) { mem.set(k, v); return v; } } catch (e) {} return mem.has(k) ? mem.get(k) : null; },
-        set: function(k, v) { var s = String(v); mem.set(k, s); try { window.localStorage.setItem(k, s); } catch (e) {} },
-        del: function(k) { mem.delete(k); try { window.localStorage.removeItem(k); } catch (e) {} }
+        set: function(k, v) { var s = String(v); mem.set(k, s); try { window.localStorage.setItem(k, s); } catch (e) {} }
       };
     })();
-
-    function showDiagBanner(msg) {
-      var b = document.getElementById("diagBanner"), t = document.getElementById("diagText");
-      if (b && t) { t.textContent = "Diagnostic: " + String(msg || "Error"); b.classList.remove("hidden"); }
-    }
-    window.onerror = function(msg, src, line, col) { showDiagBanner(msg + " (Line " + line + ":" + col + ")"); return false; };
 
     var BASE_LEXICON = [];
     try {
@@ -249,146 +398,185 @@
         var lw = String(rawLex[li] || "").trim().toLowerCase();
         if (lw && lw !== "abandon" && !seen[lw]) { seen[lw] = true; BASE_LEXICON.push(lw); }
       }
-    } catch (eLex) { showDiagBanner("Lexicon parse warning: " + eLex.message); }
+    } catch (e) {}
+
+    var MODE_LABELS = {
+      create_image: "🎨 Create images",
+      create_video: "🎬 Create videos",
+      create_music: "🎵 Create music",
+      canvas: "🧩 Canvas",
+      deep_research: "🔬 Deep Research",
+      guided_learning: "📖 Guided Learning",
+      map: "🗺️ Map & Places"
+    };
 
     var state = {
-      theme: safeStore.get("ca_theme") || "dark",
       engine: safeStore.get("ca_engine") || "auto",
       lang: safeStore.get("ca_lang") || "Hinglish",
-      planFirst: safeStore.get("ca_plan_first") !== "false",
-      architectPlan: safeStore.get("ca_arch_plan") !== "false",
-      multiFile: safeStore.get("ca_multi_file") === "true",
+      personalIntel: safeStore.get("ca_personal_intel") !== "false",
+      activeMode: null,
       geminiKey: safeStore.get("ca_gemini_key") || "",
-      openRouterKey: safeStore.get("ca_openrouter_key") || "",
       groqKey: safeStore.get("ca_groq_key") || "",
+      openRouterKey: safeStore.get("ca_openrouter_key") || "",
       serverAiReady: false,
-      removedWords: [], sessions: [], currentSessionId: null, messages: [], pendingMedia: [],
+      removedWords: [], sessions: [], currentSessionId: null, messages: [],
+      pendingAttachments: [], // { kind: 'image'|'pdf'|'text', name, thumbUrl, mimeType, base64, textContent }
       codeStore: {}, lastSandboxCode: "", lastSandboxError: "", sandboxMobileMode: false, lexFilterLetter: "ALL", activeController: null
     };
     try { var rS = JSON.parse(safeStore.get("ca_removed_words") || "[]"); if (Array.isArray(rS)) state.removedWords = rS; } catch (e) {}
     try { var sS = JSON.parse(safeStore.get("ca_sessions") || "[]"); if (Array.isArray(sS)) state.sessions = sS; } catch (e) {}
 
     function getActiveLexiconWords() {
-      var hiddenMap = {};
-      for (var i = 0; i < state.removedWords.length; i++) hiddenMap[state.removedWords[i]] = true;
-      var active = BASE_LEXICON.filter(function(w) { return !hiddenMap[w]; });
+      var hidden = {}; state.removedWords.forEach(function(w) { hidden[w] = true; });
+      var active = BASE_LEXICON.filter(function(w) { return !hidden[w]; });
       window.LEXICON_WORDS = active.slice();
       return active;
     }
     getActiveLexiconWords();
 
-    var lastSendTime = 0;
-    function triggerSendNow(ev) {
-      if (ev) { try { ev.preventDefault(); } catch (e) {} }
-      var now = Date.now(); if (now - lastSendTime < 260) return; lastSendTime = now; sendMessage();
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById("toastPill"); if (!el) return;
+      el.textContent = msg; el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.classList.add("hidden"); }, 2200);
     }
-    var bootSendBtn = document.getElementById("sendBtn"), bootPromptInp = document.getElementById("promptInput");
-    if (bootSendBtn) { bootSendBtn.addEventListener("click", triggerSendNow); bootSendBtn.addEventListener("touchend", triggerSendNow, { passive: false }); }
-    if (bootPromptInp) {
-      bootPromptInp.addEventListener("keydown", function(ev) { if (ev.key === "Enter" && !ev.shiftKey) triggerSendNow(ev); });
-      bootPromptInp.addEventListener("input", function() { bootPromptInp.style.height = "auto"; bootPromptInp.style.height = Math.min(bootPromptInp.scrollHeight, 112) + "px"; });
+    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+    function scrollToBottom() { var a = document.getElementById("chatScrollArea"); if (a) a.scrollTop = a.scrollHeight; }
+
+    function togglePlusSheet(open) {
+      var bd = document.getElementById("plusSheetBackdrop"), sh = document.getElementById("plusSheet");
+      if (open) { bd.classList.remove("hidden"); sh.classList.add("open"); }
+      else { bd.classList.add("hidden"); sh.classList.remove("open"); }
     }
 
-    var toastTimer = null;
-    function showToast(msg) { var el = document.getElementById("toastPill"); if (!el) return; el.textContent = msg; el.classList.remove("hidden"); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(function() { el.classList.add("hidden"); }, 2500); }
-    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
-    function scrollToBottom() { var area = document.getElementById("chatScrollArea"); if (area) area.scrollTop = area.scrollHeight; }
-    function applyTheme(t) { state.theme = t === "light" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", state.theme); safeStore.set("ca_theme", state.theme); var btn = document.getElementById("themeToggleBtn"); if (btn) btn.textContent = state.theme === "dark" ? "☀️" : "🌙"; }
+    function setActiveMode(mode) {
+      state.activeMode = mode || null;
+      var bar = document.getElementById("activeModeBar"), txt = document.getElementById("activeModeText"), inp = document.getElementById("promptInput");
+      if (state.activeMode && MODE_LABELS[state.activeMode]) {
+        txt.textContent = MODE_LABELS[state.activeMode];
+        bar.classList.remove("hidden");
+        if (state.activeMode === "create_image") inp.placeholder = "Describe the image to create...";
+        else if (state.activeMode === "create_music") inp.placeholder = "Describe the music track / mood...";
+        else if (state.activeMode === "canvas") inp.placeholder = "What code, app, or slides should we build?";
+        else if (state.activeMode === "deep_research") inp.placeholder = "Enter topic for deep research report...";
+        else if (state.activeMode === "guided_learning") inp.placeholder = "What do you want to learn step-by-step?";
+        else inp.placeholder = "Ask CodeAI";
+      } else {
+        bar.classList.add("hidden");
+        inp.placeholder = "Ask CodeAI";
+      }
+      togglePlusSheet(false);
+      toggleDrawer(false);
+    }
+
+    function updateSendButtonIcon() {
+      var inp = document.getElementById("promptInput");
+      var hasText = (inp && inp.value.trim().length > 0) || state.pendingAttachments.length > 0;
+      document.getElementById("sendIconWave").classList.toggle("hidden", hasText);
+      document.getElementById("sendIconArrow").classList.toggle("hidden", !hasText);
+    }
 
     function syncUIState() {
-      var hasCloud = state.serverAiReady || Boolean(state.geminiKey.length > 10 || state.openRouterKey.length > 10 || state.groqKey.length > 10);
-      var pill = document.getElementById("apiStatusPill"), badge = document.getElementById("drawerConnBadge");
-      if (pill) {
-        pill.textContent = hasCloud ? "🟢 Live" : "🔌 API";
-        pill.className = hasCloud ? "border border-emerald-400/50 bg-emerald-500/15 text-emerald-300" : "border border-amber-400/50 bg-amber-500/15 text-amber-300";
+      var map = { auto: "CodeAI Pro", gemini: "Gemini 2.5", groq: "Groq Fast", deepseek: "DeepSeek", claude: "Claude 4" };
+      document.getElementById("modelPillLabel").textContent = map[state.engine] || "CodeAI Pro";
+      var tBtn = document.getElementById("personalIntelToggle");
+      if (tBtn) {
+        tBtn.className = state.personalIntel
+          ? "w-12 h-7 rounded-full bg-blue-600 p-0.5 transition-colors flex items-center justify-end cursor-pointer"
+          : "w-12 h-7 rounded-full bg-neutral-300 p-0.5 transition-colors flex items-center justify-start cursor-pointer";
       }
-      if (badge) badge.textContent = hasCloud ? "🟢 Live" : "⚡ Local+API";
-      var pChip = document.getElementById("planFirstChip");
-      if (pChip) {
-        pChip.textContent = state.planFirst ? "💬 Plan First" : "⚡ Direct Code";
-        pChip.className = state.planFirst ? "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-emerald-500/50 bg-emerald-500/20 text-emerald-300 flex items-center gap-1" : "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-amber-500/50 bg-amber-500/20 text-amber-300 flex items-center gap-1";
+      var sb = document.getElementById("serverStatusBanner");
+      if (sb) {
+        sb.className = state.serverAiReady ? "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs" : "p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs";
+        sb.textContent = state.serverAiReady ? "🟢 Connected to Render Cloud AI Server." : "Add API keys in Render Environment Variables or below.";
       }
-      var aChip = document.getElementById("architectChip"); if (aChip) aChip.style.opacity = state.architectPlan ? "1" : "0.5";
-      var mChip = document.getElementById("multiFileChip");
-      if (mChip) mChip.className = state.multiFile ? "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-sky-500/50 bg-sky-500/20 text-sky-300 flex items-center gap-1" : "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-500/40 bg-slate-500/15 text-slate-300 flex items-center gap-1";
     }
 
-    function renderMediaStrip() {
+    function renderAttachmentStrip() {
       var strip = document.getElementById("mediaPreviewStrip"); if (!strip) return;
-      if (!state.pendingMedia.length) { strip.classList.add("hidden"); strip.innerHTML = ""; return; }
+      if (!state.pendingAttachments.length) { strip.classList.add("hidden"); strip.innerHTML = ""; updateSendButtonIcon(); return; }
       strip.classList.remove("hidden");
-      strip.innerHTML = state.pendingMedia.map(function(m, i) {
-        return "<div class=\"relative shrink-0 w-16 h-12 rounded-xl overflow-hidden border border-sky-400/50 bg-slate-900\"><img src=\"" + m.thumbUrl + "\" class=\"w-full h-full object-cover\" /><button type=\"button\" data-rem-media=\"" + i + "\" class=\"rem-media-btn absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center\">×</button></div>";
+      strip.innerHTML = state.pendingAttachments.map(function(a, i) {
+        if (a.kind === "image") {
+          return "<div class=\"relative shrink-0 w-16 h-12 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100\"><img src=\"" + a.thumbUrl + "\" class=\"w-full h-full object-cover\" /><button type=\"button\" data-rem-att=\"" + i + "\" class=\"rem-att-btn absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center\">×</button></div>";
+        }
+        return "<div class=\"relative shrink-0 max-w-[160px] px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 flex items-center gap-2 text-xs text-neutral-800\"><span>📄</span><span class=\"truncate font-medium\">" + escapeHtml(a.name) + "</span><button type=\"button\" data-rem-att=\"" + i + "\" class=\"rem-att-btn text-neutral-400 hover:text-rose-600 font-bold ml-1\">×</button></div>";
       }).join("");
+      updateSendButtonIcon();
     }
-    function handlePhotoSelect(files) {
+
+    function handleImageFiles(files) {
       if (!files || !files.length) return;
-      var count = Math.min(files.length, 10 - state.pendingMedia.length);
+      togglePlusSheet(false);
+      var count = Math.min(files.length, 8 - state.pendingAttachments.length);
       for (var i = 0; i < count; i++) {
         (function(file) {
           var url = URL.createObjectURL(file);
-          var item = { kind: "image", thumbUrl: url, frames: [], note: "Photo: " + file.name };
-          state.pendingMedia.push(item);
+          var item = { kind: "image", name: file.name, thumbUrl: url, mimeType: "image/jpeg", base64: "" };
+          state.pendingAttachments.push(item);
           var img = new Image();
           img.onload = function() {
-            var c = document.createElement("canvas"), sc = Math.min(1, 900 / Math.max(img.width || 1, img.height || 1));
+            var c = document.createElement("canvas"), sc = Math.min(1, 1024 / Math.max(img.width || 1, img.height || 1));
             c.width = Math.round((img.width || 300) * sc); c.height = Math.round((img.height || 300) * sc);
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            item.frames.push(c.toDataURL("image/jpeg", 0.8).split(",")[1]);
+            item.base64 = c.toDataURL("image/jpeg", 0.82).split(",")[1];
           };
           img.src = url;
         })(files[i]);
       }
-      renderMediaStrip(); showToast("📷 " + count + " photo(s) attached");
+      renderAttachmentStrip(); showToast("📷 " + count + " photo attached");
     }
-    function handleVideoSelect(files) {
+
+    function handleGeneralFiles(files) {
       if (!files || !files.length) return;
-      var count = Math.min(files.length, 10 - state.pendingMedia.length);
-      for (var i = 0; i < count; i++) state.pendingMedia.push({ kind: "video", thumbUrl: "", frames: [], note: "Video: " + files[i].name });
-      renderMediaStrip(); showToast("🎬 " + count + " video(s) attached");
+      togglePlusSheet(false);
+      var count = Math.min(files.length, 6 - state.pendingAttachments.length);
+      for (var i = 0; i < count; i++) {
+        (function(file) {
+          if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+            var rPdf = new FileReader();
+            rPdf.onload = function() {
+              var b64 = String(rPdf.result || "").split(",")[1] || "";
+              state.pendingAttachments.push({ kind: "pdf", name: file.name, mimeType: "application/pdf", base64: b64 });
+              renderAttachmentStrip();
+            };
+            rPdf.readAsDataURL(file);
+          } else {
+            var rTxt = new FileReader();
+            rTxt.onload = function() {
+              var content = String(rTxt.result || "").slice(0, 45000);
+              state.pendingAttachments.push({ kind: "text", name: file.name, textContent: content });
+              renderAttachmentStrip();
+            };
+            rTxt.readAsText(file);
+          }
+        })(files[i]);
+      }
+      showToast("📎 " + count + " file(s) attached");
     }
 
-    function classifyIntent(text, hasMedia, forceBuild) {
-      if (forceBuild) return "BUILD";
-      var t = String(text || "").trim().toLowerCase();
-      if (/(audit|review|inspect|check karo|verify|bug|error)/i.test(t) && !/(banao|banado|create|build|generate|likho)/i.test(t)) return "AUDIT";
-      if (/(ab banao|aisa banao|start coding|option 1|option 2|option 3|sab final|go ahead|implement|code likho|app banao|bot banao|script banao|website banao|dashboard banao|fix bug|auto-complete)/i.test(t)) return "BUILD";
-      if (/^(hi+|hello+|hey+|assalam[a-z\s]*|namaste|salam|kaise ho|how are you|thanks|shukriya|ok+)[!?. ]*$/i.test(t) && !hasMedia) return "CHAT";
-      if (!state.planFirst) return "BUILD";
-      if (hasMedia || /(app|website|web|bot|mql5|python|script|dashboard|game|tool|api|system|software|project|idea|banana|design|lexicon|words)/i.test(t)) return "DISCUSS";
-      return t.split(/\s+/).length <= 8 ? "CHAT" : "DISCUSS";
-    }
-    function detectLexiconIntent(text) { return /(words|lexicon|dictionary|vocabulary|mnemonic|2047|2,047|passphrase)/i.test(String(text || "").toLowerCase()); }
-    function buildSystemPrompt(stage, lexiconActive) {
-      var base = "You are CodeArchitect AI, a Principal Software Architect and conversational coding partner crafted by SHAIKH SHAHBAZ (Inspired by Dr. Mariya Anjum). Respond in " + state.lang + ". ";
-      if (lexiconActive) base += "The user's clean 2,047-word A-Z English lexicon ('abandon' excluded) is available in window.LEXICON_WORDS. ";
-      if (stage === "CHAT") return base + "Reply naturally like a warm, intelligent human friend and coding partner. Do NOT generate code blocks.";
-      if (stage === "DISCUSS") return base + "Confirm understanding warmly, present 3 distinct architectural options (Option 1: Fast MVP, Option 2: Pro Feature-Rich, Option 3: Enterprise Scalable), and ask 2 brief clarifying questions. Do NOT output code yet.";
-      if (stage === "AUDIT") return base + "Perform a thorough line-by-line code audit checking tags, balanced braces, security, and logic bugs.";
-      var bp = state.architectPlan ? "First write a concise 4-bullet System Architecture Blueprint, then " : "";
-      var mf = state.multiFile ? "Output clean multi-file fenced blocks using ```lang:filename.ext format. " : "Output one complete, self-contained single-file runnable block using ```html:index.html (or appropriate language). ";
-      return base + bp + mf + "Never truncate code, never use placeholders or TODOs, and never use alert() or confirm().";
+    function buildSystemPrompt(mode) {
+      var base = "You are CodeAI (CodeArchitect AI), a clean, intelligent, helpful assistant crafted by SHAIKH SHAHBAZ. Respond in " + state.lang + ". ";
+      if (state.personalIntel) base += "Use helpful context from earlier turns in this conversation to personalise answers. ";
+      if (mode === "create_image") return "You are an expert AI image prompt engineer. Convert the user's request into one vivid, detailed English image generation prompt (max 35 words, no quotes, no markdown, no extra explanation).";
+      if (mode === "create_video") return base + "Create a detailed scene-by-scene video production storyboard, visual cues, voiceover script, and camera directions.";
+      if (mode === "create_music") return base + "Build a complete, playable single-file HTML5 Web Audio API Synthesizer / Beat Maker app (```html:music_track.html) that plays the requested music track/melody with Play/Stop and tempo controls, plus lyrics if requested.";
+      if (mode === "canvas") return base + "Output one complete, self-contained, production-ready runnable code file using ```html:index.html (or appropriate language). Never truncate, never use TODO placeholders, never use alert() or confirm().";
+      if (mode === "deep_research") return base + "Write a comprehensive, structured Deep Research report with Executive Summary, Key Findings, Data/Comparison Table, Risks, and Actionable Recommendations.";
+      if (mode === "guided_learning") return base + "Act as a patient, interactive step-by-step tutor. Explain one clear concept at a time with concrete examples and end with a quick check question.";
+      if (mode === "map") return base + "Act as a local travel and places guide for India/worldwide. Give concrete distances, routes, timings, and practical tips.";
+      return base + "Reply clearly, directly, and helpfully like ChatGPT. If the user asks for code or uploads code/files, analyze them thoroughly and provide complete runnable solutions.";
     }
 
-    function runBuiltInLocalEngine(userText, stage, lexiconActive) {
-      if (stage === "CHAT") return { text: "Assalamualaikum / Namaste! Main **CodeArchitect AI** hoon. Live Cloud AI ke liye Render Environment Variables mein `GEMINI_API_KEY` ya `GROQ_API_KEY` set karein, ya upar **🔌 API** par tap karke key save karein.", provider: "Local Fallback Engine", isLocal: true };
-      if (stage === "DISCUSS") return { text: "Main aapki baat samajh gaya hoon. Live Cloud AI connect karne ke liye Render par `GEMINI_API_KEY` / `GROQ_API_KEY` add karein ya **🔌 API** par tap karein.", provider: "Local Fallback Engine", isLocal: true };
-      return { text: "Live Cloud AI connect karne ke liye Render par `GEMINI_API_KEY` ya `GROQ_API_KEY` set karein.", provider: "Local Fallback Engine", isLocal: true };
-    }
-
-    /* Tier 0: Server-Side FastAPI Backend (/api/chat) -> Fallback to Local Engine */
-    async function callSingleTurnAI(contents, sysPrompt, signal, stage, lexiconActive, userText) {
+    async function callSingleTurnAI(contents, sysPrompt, signal) {
       try {
         var res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: contents,
-            system_prompt: sysPrompt,
-            engine: state.engine,
-            gemini_key: state.geminiKey,
-            groq_key: state.groqKey,
-            openrouter_key: state.openRouterKey
+            contents: contents, system_prompt: sysPrompt, engine: state.engine,
+            gemini_key: state.geminiKey, groq_key: state.groqKey, openrouter_key: state.openRouterKey
           }),
           signal: signal
         });
@@ -396,114 +584,110 @@
           var data = await res.json();
           if (data && data.text) return data;
         }
-      } catch (e) {
-        if (e && e.name === "AbortError") throw e;
-      }
-      return runBuiltInLocalEngine(userText, stage, lexiconActive);
-    }
-
-    async function callWithAutoStitching(contents, sysPrompt, signal, stage, lexiconActive, userText) {
-      var first = await callSingleTurnAI(contents, sysPrompt, signal, stage, lexiconActive, userText);
-      var fullText = first.text || "", finish = first.finishReason || "STOP", pass = 0;
-      while (!first.isLocal && finish === "MAX_TOKENS" && pass < 2) {
-        pass++;
-        var nextContents = contents.concat([
-          { role: "model", parts: [{ text: fullText.slice(-14000) }] },
-          { role: "user", parts: [{ text: "Continue outputting the exact remaining code from where it stopped without repeating earlier lines." }] }
-        ]);
-        var chunk = await callSingleTurnAI(nextContents, sysPrompt, signal, stage, lexiconActive, userText);
-        if (!chunk.text || chunk.isLocal) break;
-        fullText += "\n" + chunk.text; finish = chunk.finishReason || "STOP";
-      }
-      return { text: fullText, provider: first.provider, isLocal: Boolean(first.isLocal) };
+      } catch (e) { if (e && e.name === "AbortError") throw e; }
+      return { text: "Cloud AI se connect nahi ho paya. Settings (⚙️) mein apni API key check karein.", provider: "Offline", isLocal: true };
     }
 
     function buildHistoryContents() {
       return state.messages.slice(-10).map(function(m) {
         var parts = [{ text: m.text || "" }];
-        if (m.role === "user" && m.frames && m.frames.length) {
-          for (var f = 0; f < Math.min(m.frames.length, 6); f++) parts.push({ inlineData: { mimeType: "image/jpeg", data: m.frames[f] } });
+        if (m.role === "user" && m.inlineFiles && m.inlineFiles.length) {
+          m.inlineFiles.forEach(function(f) {
+            if (f.base64) parts.push({ inlineData: { mimeType: f.mimeType, data: f.base64 } });
+          });
         }
         return { role: m.role === "model" ? "model" : "user", parts: parts };
       });
     }
 
-    async function sendMessage(overrideText, forceBuild) {
+    var lastSendTime = 0;
+    function triggerSendNow(ev) {
+      if (ev) { try { ev.preventDefault(); } catch (e) {} }
+      var now = Date.now(); if (now - lastSendTime < 260) return; lastSendTime = now;
+      var inp = document.getElementById("promptInput");
+      if ((!inp || !inp.value.trim()) && !state.pendingAttachments.length) {
+        document.getElementById("voiceBtn").click();
+        return;
+      }
+      sendMessage();
+    }
+
+    async function sendMessage(overrideText) {
       var inp = document.getElementById("promptInput");
       var rawText = typeof overrideText === "string" ? overrideText.trim() : (inp ? inp.value.trim() : "");
-      if (!rawText && !state.pendingMedia.length) { showToast("Message likhein ya photo/video chunein"); return; }
+      if (!rawText && !state.pendingAttachments.length) return;
       if (inp && typeof overrideText !== "string") { inp.value = ""; inp.style.height = "auto"; }
-      var welcomeEl = document.getElementById("welcomeScreen"); if (welcomeEl) welcomeEl.classList.add("hidden");
+      togglePlusSheet(false);
 
-      var mediaSnap = state.pendingMedia.slice(); state.pendingMedia = []; renderMediaStrip();
-      var thumbs = [], frames = [], notes = [];
-      mediaSnap.forEach(function(ms) { if (ms.thumbUrl) thumbs.push(ms.thumbUrl); if (ms.frames) frames = frames.concat(ms.frames); if (ms.note) notes.push(ms.note); });
-      var finalUserText = rawText || "Analyze attached media.";
-      if (notes.length) finalUserText += "\n[" + notes.join(" | ") + "]";
+      var attSnap = state.pendingAttachments.slice();
+      state.pendingAttachments = [];
+      renderAttachmentStrip();
 
-      state.messages.push({ role: "user", text: finalUserText, thumbs: thumbs, frames: frames });
+      var thumbs = [], fileChips = [], inlineFiles = [], textBlocks = [];
+      attSnap.forEach(function(a) {
+        if (a.kind === "image") {
+          thumbs.push(a.thumbUrl);
+          if (a.base64) inlineFiles.push({ mimeType: a.mimeType, base64: a.base64 });
+        } else if (a.kind === "pdf") {
+          fileChips.push(a.name);
+          if (a.base64) inlineFiles.push({ mimeType: "application/pdf", base64: a.base64 });
+        } else if (a.kind === "text") {
+          fileChips.push(a.name);
+          textBlocks.push("\n\n--- Attached File: " + a.name + " ---\n" + a.textContent);
+        }
+      });
+
+      var displayUserText = rawText || "Analyze attached file(s).";
+      var fullPromptText = displayUserText + textBlocks.join("");
+      var currentMode = state.activeMode;
+
+      state.messages.push({ role: "user", text: fullPromptText, displayText: displayUserText, thumbs: thumbs, fileChips: fileChips, inlineFiles: inlineFiles });
       renderChatMessages();
 
       var chatEl = document.getElementById("chatMessages");
       var oldT = document.getElementById("typingIndicatorCard"); if (oldT) oldT.remove();
       var tc = document.createElement("div");
       tc.id = "typingIndicatorCard";
-      tc.className = "rounded-2xl p-3 border border-sky-500/35 bg-sky-500/10 flex items-center justify-between gap-2";
-      tc.innerHTML = "<div class=\"flex items-center gap-2\"><span class=\"typing-dot\"></span><span class=\"typing-dot\"></span><span class=\"typing-dot\"></span><span class=\"text-xs font-semibold text-sky-200\">CodeArchitect AI soch raha hai...</span></div><button type=\"button\" id=\"stopGenBtn\" class=\"px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-200 font-bold text-[11px]\">⏹️ Stop</button>";
+      tc.className = "flex items-center justify-between py-2";
+      tc.innerHTML = "<div class=\"flex items-center gap-1.5\"><span class=\"typing-dot\"></span><span class=\"typing-dot\"></span><span class=\"typing-dot\"></span></div><button type=\"button\" id=\"stopGenBtn\" class=\"px-3 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-medium\">Stop</button>";
       if (chatEl) chatEl.appendChild(tc);
       scrollToBottom();
 
       var stopBtn = document.getElementById("stopGenBtn");
-      if (stopBtn) stopBtn.onclick = function() { if (state.activeController) try { state.activeController.abort(); } catch (e) {} var tEl = document.getElementById("typingIndicatorCard"); if (tEl) tEl.remove(); showToast("⏹️ Stopped"); };
+      if (stopBtn) stopBtn.onclick = function() { if (state.activeController) try { state.activeController.abort(); } catch (e) {} var el = document.getElementById("typingIndicatorCard"); if (el) el.remove(); showToast("Stopped"); };
 
       if (state.activeController) try { state.activeController.abort(); } catch (e) {}
       var controller = new AbortController(); state.activeController = controller;
-      var stage = classifyIntent(finalUserText, thumbs.length > 0, Boolean(forceBuild));
-      var lexiconActive = detectLexiconIntent(finalUserText);
-      var sysPrompt = buildSystemPrompt(stage, lexiconActive);
 
       try {
-        var result = await callWithAutoStitching(buildHistoryContents(), sysPrompt, controller.signal, stage, lexiconActive, finalUserText);
-        state.messages.push({ role: "model", text: result.text, stage: stage, provider: result.provider, lexiconActive: lexiconActive, isLocal: result.isLocal });
+        if (currentMode === "create_image") {
+          var sysImg = buildSystemPrompt("create_image");
+          var imgPromptRes = await callSingleTurnAI([{ role: "user", parts: [{ text: rawText || "A futuristic minimalist studio" }] }], sysImg, controller.signal);
+          var cleanPrompt = (imgPromptRes.text || rawText).replace(/["\n]/g, " ").trim().slice(0, 260);
+          var seed = Math.floor(Math.random() * 999999);
+          var imgUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(cleanPrompt) + "?width=1024&height=1024&nologo=true&seed=" + seed;
+          state.messages.push({ role: "model", text: "Generated image for: **" + cleanPrompt + "**", generatedImageUrl: imgUrl, provider: "CodeAI Image Studio" });
+          saveCurrentSession(); renderChatMessages();
+          return;
+        }
+
+        var sysPrompt = buildSystemPrompt(currentMode);
+        var first = await callSingleTurnAI(buildHistoryContents(), sysPrompt, controller.signal);
+        var fullText = first.text || "", finish = first.finishReason || "STOP", pass = 0;
+        while (!first.isLocal && finish === "MAX_TOKENS" && pass < 2) {
+          pass++;
+          var nextC = buildHistoryContents().concat([{ role: "model", parts: [{ text: fullText.slice(-14000) }] }, { role: "user", parts: [{ text: "Continue cleanly without repeating earlier lines." }] }]);
+          var ch = await callSingleTurnAI(nextC, sysPrompt, controller.signal);
+          if (!ch.text || ch.isLocal) break;
+          fullText += "\n" + ch.text; finish = ch.finishReason || "STOP";
+        }
+        state.messages.push({ role: "model", text: fullText, provider: first.provider, isLocal: Boolean(first.isLocal) });
         saveCurrentSession(); renderChatMessages();
       } catch (err) {
         if (err && err.name === "AbortError") return;
-        var fb = runBuiltInLocalEngine(finalUserText, stage, lexiconActive);
-        state.messages.push({ role: "model", text: fb.text, stage: stage, provider: fb.provider, lexiconActive: lexiconActive, isLocal: true });
-        saveCurrentSession(); renderChatMessages();
+        state.messages.push({ role: "model", text: "Connection error. Please try again.", provider: "Error", isLocal: true });
+        renderChatMessages();
       }
-    }
-
-    function validateCodeCompleteness(lang, code) {
-      var trimmed = String(code || "").trim(), lower = trimmed.toLowerCase();
-      if (String(lang).toLowerCase() === "html" || lower.indexOf("<!doctype html") !== -1 || lower.indexOf("<html") !== -1) {
-        var ok = lower.indexOf("</html>") !== -1 && lower.indexOf("</body>") !== -1;
-        return { valid: ok, label: ok ? "✅ Complete • Start & End Valid" : "⚠️ Incomplete Ending" };
-      }
-      var balanced = (trimmed.match(/\{/g) || []).length === (trimmed.match(/\}/g) || []).length && trimmed.length > 15;
-      return { valid: balanced, label: balanced ? "✅ Complete • Start & End Valid" : "⚠️ Incomplete Ending" };
-    }
-
-    function downloadZipArchive(files) {
-      if (!files || !files.length) return;
-      var enc = new TextEncoder(), crcTable = new Uint32Array(256);
-      for (var i = 0; i < 256; i++) { var c = i; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTable[i] = c >>> 0; }
-      function crc32(bytes) { var crc = 0xFFFFFFFF; for (var b = 0; b < bytes.length; b++) crc = crcTable[(crc ^ bytes[b]) & 0xFF] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0; }
-      var localParts = [], centralParts = [], offset = 0;
-      for (var f = 0; f < files.length; f++) {
-        var nb = enc.encode(files[f].filename), db = enc.encode(files[f].code), crc = crc32(db);
-        var lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
-        lv.setUint32(0, 0x04034B50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true); lv.setUint16(26, nb.length, true); lh.set(nb, 30); localParts.push(lh, db);
-        var ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
-        cv.setUint32(0, 0x02014B50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46); centralParts.push(ch);
-        offset += lh.length + db.length;
-      }
-      var cSize = centralParts.reduce(function(a, b) { return a + b.length; }, 0);
-      var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
-      ev.setUint32(0, 0x06054B50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
-      var url = URL.createObjectURL(new Blob(localParts.concat(centralParts, [eocd]), { type: "application/zip" }));
-      var a = document.createElement("a"); a.href = url; a.download = "CodeArchitect-Project-" + Date.now() + ".zip"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function() { URL.revokeObjectURL(url); }, 1200); showToast("📦 .ZIP Downloaded!");
     }
 
     function parseBlocks(raw) {
@@ -526,52 +710,84 @@
     }
 
     function formatProse(text) {
-      var safe = escapeHtml(text).replace(/`([^`]+)`/g, "<code class=\"px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono-code text-xs\">$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong class=\"font-bold text-amber-300\">$1</strong>");
+      var safe = escapeHtml(text)
+        .replace(/`([^`]+)`/g, "<code class=\"px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-900 font-mono-code text-[13px]\">$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong class=\"font-semibold text-neutral-900\">$1</strong>");
       return safe.replace(/\n/g, "<br />");
     }
 
     function renderChatMessages() {
       var welcomeEl = document.getElementById("welcomeScreen"), chatEl = document.getElementById("chatMessages");
       if (!chatEl) return;
-      if (!state.messages.length) { if (welcomeEl) welcomeEl.classList.remove("hidden"); chatEl.innerHTML = ""; return; }
-      if (welcomeEl) welcomeEl.classList.add("hidden");
+      if (!state.messages.length) { welcomeEl.classList.remove("hidden"); chatEl.innerHTML = ""; return; }
+      welcomeEl.classList.add("hidden");
 
       var html = "";
       for (var i = 0; i < state.messages.length; i++) {
         var m = state.messages[i];
         if (m.role === "user") {
-          var tHtml = (m.thumbs && m.thumbs.length) ? ("<div class=\"flex flex-wrap gap-1.5 mb-2 justify-end\">" + m.thumbs.map(function(t) { return "<img src=\"" + t + "\" class=\"w-14 h-10 rounded-lg object-cover border border-white/20\" />"; }).join("") + "</div>") : "";
-          html += "<div class=\"flex justify-end\"><div class=\"max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow\" style=\"background-color: var(--bg-user-bubble);\">" + tHtml + "<div class=\"text-sm leading-relaxed whitespace-pre-wrap\">" + escapeHtml(m.text) + "</div></div></div>";
+          var tHtml = (m.thumbs && m.thumbs.length) ? ("<div class=\"flex flex-wrap gap-1.5 mb-2 justify-end\">" + m.thumbs.map(function(t) { return "<img src=\"" + t + "\" class=\"w-16 h-12 rounded-xl object-cover border border-neutral-200\" />"; }).join("") + "</div>") : "";
+          var fHtml = (m.fileChips && m.fileChips.length) ? ("<div class=\"flex flex-wrap gap-1.5 mb-1.5 justify-end\">" + m.fileChips.map(function(fn) { return "<span class=\"px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-xs font-medium text-neutral-700\">📄 " + escapeHtml(fn) + "</span>"; }).join("") + "</div>") : "";
+          html += "<div class=\"flex justify-end\"><div class=\"max-w-[82%] rounded-3xl px-4 py-2.5 bg-[#F4F4F4] text-neutral-900 text-[15px] leading-relaxed\">" + tHtml + fHtml + "<div class=\"whitespace-pre-wrap\">" + escapeHtml(m.displayText || m.text) + "</div></div></div>";
         } else {
           var blocks = parseBlocks(m.text), files = [], bodyHtml = "";
+          if (m.generatedImageUrl) {
+            bodyHtml += "<div class=\"my-2 rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-50 max-w-sm\">" +
+              "<img src=\"" + m.generatedImageUrl + "\" alt=\"Generated AI Image\" class=\"w-full h-auto block\" />" +
+              "<div class=\"p-2.5 flex items-center justify-between bg-white border-t border-neutral-100\">" +
+              "<span class=\"text-xs text-neutral-500\">AI Generated Image</span>" +
+              "<a href=\"" + m.generatedImageUrl + "\" target=\"_blank\" download=\"codeai-image.png\" class=\"px-3 py-1 rounded-full bg-neutral-900 text-white text-xs font-medium\">Open / Save</a>" +
+              "</div></div>";
+          }
           for (var b = 0; b < blocks.length; b++) {
             var blk = blocks[b];
-            if (blk.type === "text") { bodyHtml += "<div class=\"text-sm leading-relaxed\">" + formatProse(blk.content) + "</div>"; }
+            if (blk.type === "text") { bodyHtml += "<div class=\"text-[15px] leading-7 text-neutral-800\">" + formatProse(blk.content) + "</div>"; }
             else {
               var cid = "c_" + i + "_" + b, zSingle = "zs_" + i + "_" + b;
               state.codeStore[cid] = { lang: blk.lang, filename: blk.filename, code: blk.code };
               state.codeStore[zSingle] = [{ filename: blk.filename, code: blk.code }];
               files.push({ filename: blk.filename, code: blk.code });
-              var val = validateCodeCompleteness(blk.lang, blk.code);
-              var bCls = val.valid ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" : "bg-amber-500/20 text-amber-300 border-amber-500/40";
-              var barBtns = "<div class=\"flex flex-wrap items-center gap-1.5\"><button type=\"button\" data-copy-code=\"" + cid + "\" class=\"code-copy-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-100 text-[11px] font-semibold\">📋 Copy</button><button type=\"button\" data-save-code=\"" + cid + "\" class=\"code-save-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-semibold\">⬇️ Save</button><button type=\"button\" data-run-code=\"" + cid + "\" class=\"code-run-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-extrabold\">▶️ Run</button><button type=\"button\" data-zip-key=\"" + zSingle + "\" class=\"zip-dl-btn px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-bold\">📦 .ZIP</button></div>";
-              bodyHtml += "<div class=\"my-3 rounded-2xl overflow-hidden border border-slate-700/80 shadow-xl\" style=\"background-color: var(--code-bg);\"><div class=\"px-3 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2\" style=\"background-color: var(--code-header);\"><div class=\"flex items-center gap-1.5 flex-wrap\"><span class=\"px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono-code text-[10px] font-bold uppercase\">" + escapeHtml(blk.lang) + "</span><span class=\"font-mono-code text-xs text-slate-200 font-semibold\">" + escapeHtml(blk.filename) + "</span><span class=\"px-2 py-0.5 rounded-full border text-[10px] font-bold " + bCls + "\">" + val.label + "</span></div>" + barBtns + "</div><pre class=\"p-3 overflow-x-auto font-mono-code text-xs leading-relaxed text-slate-100 max-h-[380px]\"><code>" + escapeHtml(blk.code) + "</code></pre></div>";
+              bodyHtml += "<div class=\"my-4 rounded-2xl overflow-hidden border border-neutral-200 bg-[#0D1117] text-neutral-100 shadow-sm\">" +
+                "<div class=\"px-3.5 py-2 bg-[#161B22] border-b border-neutral-800 flex flex-wrap items-center justify-between gap-2 text-xs\">" +
+                "<span class=\"font-mono-code text-neutral-300\">" + escapeHtml(blk.filename) + "</span>" +
+                "<div class=\"flex items-center gap-1.5\">" +
+                "<button type=\"button\" data-copy-code=\"" + cid + "\" class=\"code-copy-btn px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-medium\">Copy</button>" +
+                "<button type=\"button\" data-run-code=\"" + cid + "\" class=\"code-run-btn px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium\">Run</button>" +
+                "<button type=\"button\" data-zip-key=\"" + zSingle + "\" class=\"zip-dl-btn px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-medium\">.ZIP</button>" +
+                "</div></div>" +
+                "<pre class=\"p-3.5 overflow-x-auto font-mono-code text-xs leading-relaxed max-h-[380px]\"><code>" + escapeHtml(blk.code) + "</code></pre></div>";
             }
           }
           if (files.length > 1) {
             var zKey = "z_" + i; state.codeStore[zKey] = files;
-            bodyHtml += "<div class=\"mt-2\"><button type=\"button\" data-zip-key=\"" + zKey + "\" class=\"zip-dl-btn px-3.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs shadow\">📦 Download Multi-File .ZIP (" + files.length + " files)</button></div>";
+            bodyHtml += "<div class=\"mt-2\"><button type=\"button\" data-zip-key=\"" + zKey + "\" class=\"zip-dl-btn px-4 py-2 rounded-full bg-neutral-900 text-white font-medium text-xs\">Download All (" + files.length + " files .ZIP)</button></div>";
           }
-          if (m.isLocal) {
-            bodyHtml += "<div class=\"mt-2.5 px-3 py-2 rounded-xl border border-amber-400/35 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-[11px]\"><span class=\"text-amber-200\">⚡ <strong>Local Fallback</strong> — Live Cloud AI ke liye Render Env Var ya API key jodein:</span><button type=\"button\" class=\"open-api-inline-btn px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px]\">🔌 API Setup</button></div>";
-          }
-          if (m.stage === "DISCUSS") {
-            bodyHtml += "<div class=\"rounded-2xl p-3.5 border border-emerald-500/40 bg-emerald-500/10 mt-3 space-y-2\"><div class=\"text-xs font-bold text-emerald-300\">✅ Ready to Build? Ek tap mein option approve karein:</div><div class=\"flex flex-wrap gap-1.5\"><button type=\"button\" data-approve=\"Option 1 (Fast MVP) final hai — ab complete runnable code banao.\" class=\"approve-opt-btn px-3 py-1.5 rounded-full text-xs font-bold border border-sky-400/50 bg-sky-500/20 text-sky-200\">🚀 Option 1 Banao</button><button type=\"button\" data-approve=\"Option 2 (Pro Feature-Rich) final hai — ab complete runnable code banao.\" class=\"approve-opt-btn px-3 py-1.5 rounded-full text-xs font-bold border border-amber-400/50 bg-amber-500/20 text-amber-200\">🚀 Option 2 Banao</button><button type=\"button\" data-approve=\"Option 3 (Enterprise Scalable) final hai — ab complete runnable code banao.\" class=\"approve-opt-btn px-3 py-1.5 rounded-full text-xs font-bold border border-purple-400/50 bg-purple-500/20 text-purple-200\">🚀 Option 3 Banao</button><button type=\"button\" data-approve=\"Sab final hai — ab poora 100% complete code banao.\" class=\"approve-opt-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 shadow\">✅ Sab Final Hai — Ab Banao</button></div></div>";
-          }
-          html += "<div class=\"space-y-1.5\"><div class=\"flex items-center flex-wrap gap-1.5\"><span class=\"w-6 h-6 rounded-lg bg-amber-400 text-slate-950 font-mono-code font-extrabold text-[11px] flex items-center justify-center\">&lt;/&gt;</span><span class=\"font-bold text-xs\">CodeArchitect AI</span><span class=\"px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[10px] font-semibold\">• " + escapeHtml(m.provider || "Architect") + "</span></div><div class=\"pl-0 sm:pl-7\">" + bodyHtml + "</div></div>";
+          html += "<div class=\"space-y-1\">" + bodyHtml + "<div class=\"text-[11px] text-neutral-400 pt-1\">" + escapeHtml(m.provider || "CodeAI") + "</div></div>";
         }
       }
       chatEl.innerHTML = html; scrollToBottom();
+    }
+
+    function downloadZipArchive(files) {
+      if (!files || !files.length) return;
+      var enc = new TextEncoder(), crcTable = new Uint32Array(256);
+      for (var i = 0; i < 256; i++) { var c = i; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTable[i] = c >>> 0; }
+      function crc32(bytes) { var crc = 0xFFFFFFFF; for (var b = 0; b < bytes.length; b++) crc = crcTable[(crc ^ bytes[b]) & 0xFF] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0; }
+      var localParts = [], centralParts = [], offset = 0;
+      for (var f = 0; f < files.length; f++) {
+        var nb = enc.encode(files[f].filename), db = enc.encode(files[f].code), crc = crc32(db);
+        var lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034B50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true); lv.setUint16(26, nb.length, true); lh.set(nb, 30); localParts.push(lh, db);
+        var ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014B50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46); centralParts.push(ch);
+        offset += lh.length + db.length;
+      }
+      var cSize = centralParts.reduce(function(a, b) { return a + b.length; }, 0);
+      var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054B50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+      var url = URL.createObjectURL(new Blob(localParts.concat(centralParts, [eocd]), { type: "application/zip" }));
+      var a = document.createElement("a"); a.href = url; a.download = "CodeAI-Project-" + Date.now() + ".zip"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1200); showToast("Downloaded .ZIP");
     }
 
     function buildSandboxSrcdoc(code) {
@@ -582,16 +798,15 @@
       if (ev && ev.data && ev.data.type === "SBX_ERR") {
         state.lastSandboxError = ev.data.msg || "Runtime error";
         var b = document.getElementById("sandboxErrorBanner"), f = document.getElementById("sandboxFixBugBtn");
-        if (b) { b.textContent = "🚨 Sandbox Error: " + state.lastSandboxError; b.classList.remove("hidden"); }
-        if (f) f.classList.remove("hidden");
+        b.textContent = "Error: " + state.lastSandboxError; b.classList.remove("hidden"); f.classList.remove("hidden");
       }
     });
     function openSandboxPreview(cid) {
       var item = state.codeStore[cid]; if (!item) return;
       var code = item.code;
-      if (String(item.lang).toLowerCase() !== "html" && code.toLowerCase().indexOf("<html") === -1) code = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><script src=\"https://cdn.tailwindcss.com\"><" + "/script></head><body class=\"bg-slate-950 text-slate-100 p-4 font-mono text-xs\"><pre class=\"whitespace-pre-wrap\">" + escapeHtml(code) + "</pre></body></html>";
+      if (String(item.lang).toLowerCase() !== "html" && code.toLowerCase().indexOf("<html") === -1) code = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><script src=\"https://cdn.tailwindcss.com\"><" + "/script></head><body class=\"bg-white text-neutral-900 p-4 font-mono text-xs\"><pre class=\"whitespace-pre-wrap\">" + escapeHtml(code) + "</pre></body></html>";
       state.lastSandboxCode = code; state.lastSandboxError = "";
-      document.getElementById("sandboxTitle").textContent = "▶️ " + item.filename;
+      document.getElementById("sandboxTitle").textContent = item.filename;
       document.getElementById("sandboxErrorBanner").classList.add("hidden");
       document.getElementById("sandboxFixBugBtn").classList.add("hidden");
       document.getElementById("sandboxModal").classList.remove("hidden");
@@ -601,113 +816,118 @@
     function saveCurrentSession() {
       if (!state.messages.length) return;
       if (!state.currentSessionId) state.currentSessionId = "s_" + Date.now();
-      var title = (state.messages.find(function(m) { return m.role === "user" && m.text; }) || { text: "Architect Session" }).text.slice(0, 38);
-      var compact = state.messages.map(function(m) { return { role: m.role, text: m.text, stage: m.stage || "", provider: m.provider || "", lexiconActive: Boolean(m.lexiconActive), isLocal: Boolean(m.isLocal) }; });
+      var title = (state.messages.find(function(m) { return m.role === "user" && (m.displayText || m.text); }) || { displayText: "New Chat" }).displayText.slice(0, 34);
+      var compact = state.messages.map(function(m) { return { role: m.role, text: m.displayText || m.text, displayText: m.displayText || m.text, generatedImageUrl: m.generatedImageUrl || "", provider: m.provider || "" }; });
       var idx = state.sessions.findIndex(function(s) { return s.id === state.currentSessionId; });
       if (idx >= 0) state.sessions[idx] = { id: state.currentSessionId, title: title, messages: compact };
       else state.sessions.unshift({ id: state.currentSessionId, title: title, messages: compact });
-      if (state.sessions.length > 20) state.sessions = state.sessions.slice(0, 20);
+      if (state.sessions.length > 30) state.sessions = state.sessions.slice(0, 30);
       safeStore.set("ca_sessions", JSON.stringify(state.sessions));
     }
+
     function renderDrawerSessions() {
       var box = document.getElementById("savedSessionsList"); if (!box) return;
-      if (!state.sessions.length) { box.innerHTML = "<div class=\"text-xs py-6 text-center\" style=\"color: var(--text-muted);\">Abhi koi saved chat nahi hai.</div>"; return; }
-      box.innerHTML = state.sessions.map(function(s) {
-        return "<div class=\"flex items-center justify-between gap-1 p-2 rounded-xl border text-xs\" style=\"border-color: var(--border-subtle);\"><button type=\"button\" data-load-sess=\"" + escapeHtml(s.id) + "\" class=\"load-sess-btn flex-1 text-left truncate font-medium\">" + escapeHtml(s.title) + "</button><button type=\"button\" data-del-sess=\"" + escapeHtml(s.id) + "\" class=\"del-sess-btn px-1.5 py-0.5 rounded text-rose-400\">✕</button></div>";
+      var q = (document.getElementById("chatSearchInput").value || "").trim().toLowerCase();
+      var list = state.sessions.filter(function(s) { return !q || s.title.toLowerCase().indexOf(q) !== -1; });
+      if (!list.length) { box.innerHTML = "<div class=\"text-xs text-neutral-400 px-3 py-4\">No recent chats</div>"; return; }
+      box.innerHTML = list.map(function(s) {
+        return "<div class=\"group flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-neutral-100 text-[14px] text-neutral-800\"><button type=\"button\" data-load-sess=\"" + escapeHtml(s.id) + "\" class=\"load-sess-btn flex-1 text-left truncate\">" + escapeHtml(s.title) + "</button><button type=\"button\" data-del-sess=\"" + escapeHtml(s.id) + "\" class=\"del-sess-btn ml-2 text-neutral-400 hover:text-rose-500 text-xs\">✕</button></div>";
       }).join("");
     }
+
     function toggleDrawer(open) {
-      var drawer = document.getElementById("sideDrawer"), backdrop = document.getElementById("sideDrawerBackdrop");
-      if (open) { document.getElementById("drawerLexCount").textContent = getActiveLexiconWords().length.toLocaleString(); renderDrawerSessions(); backdrop.classList.remove("hidden"); drawer.style.transform = "translateX(0)"; }
-      else { backdrop.classList.add("hidden"); drawer.style.transform = "translateX(-100%)"; }
+      var d = document.getElementById("sideDrawer"), b = document.getElementById("sideDrawerBackdrop");
+      if (open) { renderDrawerSessions(); b.classList.remove("hidden"); d.style.transform = "translateX(0)"; }
+      else { b.classList.add("hidden"); d.style.transform = "translateX(-100%)"; }
     }
-    function startNewChat() { if (state.activeController) try { state.activeController.abort(); } catch (e) {} state.currentSessionId = null; state.messages = []; state.pendingMedia = []; renderMediaStrip(); renderChatMessages(); showToast("✎ New Session Ready"); }
-    function openSettingsModal() { document.getElementById("cfgGeminiKey").value = state.geminiKey; document.getElementById("cfgOpenRouterKey").value = state.openRouterKey; document.getElementById("cfgGroqKey").value = state.groqKey; document.getElementById("settingsTestResult").classList.add("hidden"); document.getElementById("settingsModal").classList.remove("hidden"); }
+
+    function startNewChat() {
+      if (state.activeController) try { state.activeController.abort(); } catch (e) {}
+      state.currentSessionId = null; state.messages = []; state.pendingAttachments = [];
+      setActiveMode(null); renderAttachmentStrip(); renderChatMessages(); toggleDrawer(false);
+    }
+
+    function openSettingsModal() {
+      document.getElementById("engineSelect").value = state.engine;
+      document.getElementById("langSelect").value = state.lang;
+      document.getElementById("cfgGeminiKey").value = state.geminiKey;
+      document.getElementById("cfgGroqKey").value = state.groqKey;
+      document.getElementById("cfgOpenRouterKey").value = state.openRouterKey;
+      syncUIState();
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
 
     function renderLexiconModal() {
       var active = getActiveLexiconWords();
       document.getElementById("lexModalActiveCount").textContent = active.length.toLocaleString();
-      var rBar = document.getElementById("lexRestoreBar"), rInfo = document.getElementById("lexRemovedInfo");
-      if (state.removedWords.length > 0) { rBar.classList.remove("hidden"); rInfo.textContent = state.removedWords.length + " hidden"; } else { rBar.classList.add("hidden"); }
       var letters = ["ALL","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","Y","Z"];
       document.getElementById("lexLetterPills").innerHTML = letters.map(function(L) {
-        return "<button type=\"button\" data-lex-letter=\"" + L + "\" class=\"lex-letter-btn px-2.5 py-1 rounded-full text-[11px] shrink-0 " + (state.lexFilterLetter === L ? "bg-amber-400 text-slate-950 font-extrabold" : "bg-slate-800 text-slate-300 font-semibold") + "\">" + L + "</button>";
+        return "<button type=\"button\" data-lex-letter=\"" + L + "\" class=\"lex-letter-btn px-2.5 py-1 rounded-full text-xs shrink-0 " + (state.lexFilterLetter === L ? "bg-neutral-900 text-white font-semibold" : "bg-neutral-100 text-neutral-600") + "\">" + L + "</button>";
       }).join("");
       var q = document.getElementById("lexSearchInput").value.trim().toLowerCase();
       var filtered = active.filter(function(w) { return (state.lexFilterLetter === "ALL" || w.charAt(0).toUpperCase() === state.lexFilterLetter) && (!q || w.indexOf(q) !== -1); });
-      document.getElementById("lexWordsGrid").innerHTML = filtered.slice(0, 360).map(function(w, idx) {
-        return "<div class=\"flex items-center justify-between px-2.5 py-1.5 rounded-xl border text-xs\" style=\"background-color: var(--bg-elevated); border-color: var(--border-subtle);\"><span class=\"truncate\"><span class=\"font-mono-code text-[10px] text-slate-400 mr-1\">#" + String(idx + 1).padStart(4, "0") + "</span><strong>" + escapeHtml(w) + "</strong></span><button type=\"button\" data-rem-word=\"" + escapeHtml(w) + "\" class=\"rem-word-btn ml-1 w-5 h-5 rounded-full bg-rose-500/20 text-rose-300 font-bold text-xs flex items-center justify-center shrink-0\">×</button></div>";
+      document.getElementById("lexWordsGrid").innerHTML = filtered.slice(0, 320).map(function(w, idx) {
+        return "<div class=\"flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-neutral-50 border border-neutral-200 text-xs\"><span class=\"truncate\"><span class=\"font-mono-code text-[10px] text-neutral-400 mr-1\">#" + String(idx + 1).padStart(4, "0") + "</span>" + escapeHtml(w) + "</span><button type=\"button\" data-rem-word=\"" + escapeHtml(w) + "\" class=\"rem-word-btn text-neutral-400 hover:text-rose-600 font-bold ml-1\">×</button></div>";
       }).join("");
     }
+
     function copyTextSafe(txt) { try { var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.left = "-9999px"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); return true; } catch (e) { return false; } }
 
+    var promptInp = document.getElementById("promptInput"), sendBtn = document.getElementById("sendBtn");
+    sendBtn.addEventListener("click", triggerSendNow);
+    sendBtn.addEventListener("touchend", triggerSendNow, { passive: false });
+    promptInp.addEventListener("keydown", function(ev) { if (ev.key === "Enter" && !ev.shiftKey) triggerSendNow(ev); });
+    promptInp.addEventListener("input", function() { promptInp.style.height = "auto"; promptInp.style.height = Math.min(promptInp.scrollHeight, 128) + "px"; updateSendButtonIcon(); });
+
+    document.getElementById("photoPickerInput").addEventListener("change", function(e) { handleImageFiles(e.target.files); e.target.value = ""; });
+    document.getElementById("cameraPickerInput").addEventListener("change", function(e) { handleImageFiles(e.target.files); e.target.value = ""; });
+    document.getElementById("filePickerInput").addEventListener("change", function(e) { handleGeneralFiles(e.target.files); e.target.value = ""; });
+    document.getElementById("lexSearchInput").addEventListener("input", renderLexiconModal);
+    document.getElementById("chatSearchInput").addEventListener("input", renderDrawerSessions);
+    document.getElementById("sideDrawerBackdrop").addEventListener("click", function() { toggleDrawer(false); });
+    document.getElementById("plusSheetBackdrop").addEventListener("click", function() { togglePlusSheet(false); });
+
     document.addEventListener("click", function(ev) {
-      var target = ev.target.closest("button"); if (!target) return;
-      if (target.id === "drawerBtn") { toggleDrawer(true); return; }
-      if (target.id === "closeDrawerBtn" || target.id === "sideDrawerBackdrop") { toggleDrawer(false); return; }
-      if (target.id === "apiStatusPill" || target.classList.contains("open-api-inline-btn")) { openSettingsModal(); return; }
-      if (target.id === "drawerApiBtn") { toggleDrawer(false); openSettingsModal(); return; }
-      if (target.id === "closeSettingsBtn") { document.getElementById("settingsModal").classList.add("hidden"); return; }
-      if (target.id === "newChatBtn" || target.id === "drawerNewChatBtn") { toggleDrawer(false); startNewChat(); return; }
-      if (target.id === "themeToggleBtn") { applyTheme(state.theme === "dark" ? "light" : "dark"); return; }
-      if (target.id === "closeDiagBtn") { document.getElementById("diagBanner").classList.add("hidden"); return; }
-      if (target.id === "planFirstChip") { state.planFirst = !state.planFirst; safeStore.set("ca_plan_first", String(state.planFirst)); syncUIState(); showToast(state.planFirst ? "💬 Plan First ON" : "⚡ Direct Code ON"); return; }
-      if (target.id === "architectChip") { state.architectPlan = !state.architectPlan; safeStore.set("ca_arch_plan", String(state.architectPlan)); syncUIState(); return; }
-      if (target.id === "multiFileChip") { state.multiFile = !state.multiFile; safeStore.set("ca_multi_file", String(state.multiFile)); syncUIState(); return; }
-      if (target.id === "openLexPlusBtn" || target.id === "drawerLexBtn") { toggleDrawer(false); renderLexiconModal(); document.getElementById("lexiconModal").classList.remove("hidden"); return; }
-      if (target.id === "closeLexiconBtn") { document.getElementById("lexiconModal").classList.add("hidden"); return; }
-      if (target.id === "copyLexArrayBtn") { if (copyTextSafe(JSON.stringify(getActiveLexiconWords()))) showToast("📋 Copied!"); return; }
-      if (target.id === "restoreLexWordsBtn") { state.removedWords = []; safeStore.set("ca_removed_words", "[]"); renderLexiconModal(); return; }
-      if (target.classList.contains("starter-card")) { sendMessage(target.getAttribute("data-prompt"), false); return; }
-      if (target.classList.contains("approve-opt-btn")) { sendMessage(target.getAttribute("data-approve"), true); return; }
-      if (target.classList.contains("rem-media-btn")) { state.pendingMedia.splice(parseInt(target.getAttribute("data-rem-media"), 10), 1); renderMediaStrip(); return; }
-      if (target.classList.contains("code-copy-btn")) { var c1 = state.codeStore[target.getAttribute("data-copy-code")]; if (c1 && copyTextSafe(c1.code)) showToast("📋 Copied " + c1.filename); return; }
-      if (target.classList.contains("code-save-btn")) { var c2 = state.codeStore[target.getAttribute("data-save-code")]; if (c2) { var u = URL.createObjectURL(new Blob([c2.code], { type: "text/plain;charset=utf-8" })); var a = document.createElement("a"); a.href = u; a.download = c2.filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast("⬇️ Saved"); } return; }
-      if (target.classList.contains("code-run-btn")) { openSandboxPreview(target.getAttribute("data-run-code")); return; }
-      if (target.classList.contains("zip-dl-btn")) { downloadZipArchive(state.codeStore[target.getAttribute("data-zip-key")]); return; }
-      if (target.id === "sandboxCloseBtn") { document.getElementById("sandboxFrame").srcdoc = ""; document.getElementById("sandboxModal").classList.add("hidden"); return; }
-      if (target.id === "sandboxViewportBtn") { state.sandboxMobileMode = !state.sandboxMobileMode; var fr = document.getElementById("sandboxFrame"); fr.style.width = state.sandboxMobileMode ? "375px" : "100%"; target.textContent = state.sandboxMobileMode ? "🖥️ Desktop" : "📱 Mobile"; return; }
-      if (target.id === "sandboxReloadBtn") { document.getElementById("sandboxErrorBanner").classList.add("hidden"); document.getElementById("sandboxFixBugBtn").classList.add("hidden"); document.getElementById("sandboxFrame").srcdoc = buildSandboxSrcdoc(state.lastSandboxCode); return; }
-      if (target.id === "sandboxFixBugBtn") { document.getElementById("sandboxModal").classList.add("hidden"); sendMessage("Fix Bug (Auto-Patch): Live HTML Sandbox runtime error:\n" + state.lastSandboxError + "\n\nFix this and return the complete patched code:\n\n" + state.lastSandboxCode.slice(0, 22000), true); return; }
-      if (target.classList.contains("lex-letter-btn")) { state.lexFilterLetter = target.getAttribute("data-lex-letter") || "ALL"; renderLexiconModal(); return; }
-      if (target.classList.contains("rem-word-btn")) { var rw = target.getAttribute("data-rem-word"); if (rw && state.removedWords.indexOf(rw) === -1) { state.removedWords.push(rw); safeStore.set("ca_removed_words", JSON.stringify(state.removedWords)); renderLexiconModal(); } return; }
-      if (target.classList.contains("load-sess-btn")) { var sObj = state.sessions.find(function(x) { return x.id === target.getAttribute("data-load-sess"); }); if (sObj) { state.currentSessionId = sObj.id; state.messages = sObj.messages || []; toggleDrawer(false); renderChatMessages(); } return; }
-      if (target.classList.contains("del-sess-btn")) { state.sessions = state.sessions.filter(function(x) { return x.id !== target.getAttribute("data-del-sess"); }); safeStore.set("ca_sessions", JSON.stringify(state.sessions)); renderDrawerSessions(); return; }
-      if (target.id === "saveSettingsBtn") {
-        state.geminiKey = document.getElementById("cfgGeminiKey").value.trim();
-        state.openRouterKey = document.getElementById("cfgOpenRouterKey").value.trim();
-        state.groqKey = document.getElementById("cfgGroqKey").value.trim();
-        safeStore.set("ca_gemini_key", state.geminiKey); safeStore.set("ca_openrouter_key", state.openRouterKey); safeStore.set("ca_groq_key", state.groqKey);
-        syncUIState(); document.getElementById("settingsModal").classList.add("hidden"); showToast("💾 Settings Saved!"); return;
+      var t = ev.target.closest("button"); if (!t) return;
+      if (t.id === "drawerBtn") { toggleDrawer(true); return; }
+      if (t.id === "newChatTopBtn" || t.id === "drawerNewChatBtn") { startNewChat(); return; }
+      if (t.id === "modelPillBtn" || t.id === "drawerModelsBtn" || t.id === "drawerSettingsBtn") { toggleDrawer(false); openSettingsModal(); return; }
+      if (t.id === "closeSettingsBtn") { document.getElementById("settingsModal").classList.add("hidden"); return; }
+      if (t.id === "plusMenuBtn") { togglePlusSheet(true); return; }
+      if (t.id === "clearModeBtn") { setActiveMode(null); return; }
+      if (t.classList.contains("mode-select-btn")) { setActiveMode(t.getAttribute("data-mode")); return; }
+      if (t.id === "sheetMapBtn") { setActiveMode("map"); return; }
+      if (t.id === "sheetNotebookBtn" || t.id === "drawerLibraryBtn") { togglePlusSheet(false); toggleDrawer(false); renderLexiconModal(); document.getElementById("lexiconModal").classList.remove("hidden"); return; }
+      if (t.id === "personalIntelToggle") { state.personalIntel = !state.personalIntel; safeStore.set("ca_personal_intel", String(state.personalIntel)); syncUIState(); showToast(state.personalIntel ? "Personal Intelligence ON" : "Personal Intelligence OFF"); return; }
+      if (t.id === "closeLexiconBtn") { document.getElementById("lexiconModal").classList.add("hidden"); return; }
+      if (t.id === "copyLexArrayBtn") { if (copyTextSafe(JSON.stringify(getActiveLexiconWords()))) showToast("Copied Lexicon Array"); return; }
+      if (t.id === "drawerSearchToggleBtn") { var sb = document.getElementById("drawerSearchBox"); sb.classList.toggle("hidden"); if (!sb.classList.contains("hidden")) document.getElementById("chatSearchInput").focus(); return; }
+      if (t.id === "drawerSandboxBtn") { toggleDrawer(false); if (state.lastSandboxCode) { document.getElementById("sandboxModal").classList.remove("hidden"); document.getElementById("sandboxFrame").srcdoc = buildSandboxSrcdoc(state.lastSandboxCode); } else { showToast("Run any code block to open Sandbox"); } return; }
+      if (t.id === "saveSettingsBtn") {
+        state.engine = document.getElementById("engineSelect").value; state.lang = document.getElementById("langSelect").value;
+        state.geminiKey = document.getElementById("cfgGeminiKey").value.trim(); state.groqKey = document.getElementById("cfgGroqKey").value.trim(); state.openRouterKey = document.getElementById("cfgOpenRouterKey").value.trim();
+        safeStore.set("ca_engine", state.engine); safeStore.set("ca_lang", state.lang); safeStore.set("ca_gemini_key", state.geminiKey); safeStore.set("ca_groq_key", state.groqKey); safeStore.set("ca_openrouter_key", state.openRouterKey);
+        syncUIState(); document.getElementById("settingsModal").classList.add("hidden"); showToast("Settings Saved"); return;
       }
-      if (target.id === "testSettingsBtn") {
-        state.geminiKey = document.getElementById("cfgGeminiKey").value.trim();
-        state.openRouterKey = document.getElementById("cfgOpenRouterKey").value.trim();
-        state.groqKey = document.getElementById("cfgGroqKey").value.trim();
-        var rBox = document.getElementById("settingsTestResult"); rBox.classList.remove("hidden"); rBox.className = "p-2.5 rounded-xl text-xs bg-sky-500/20 text-sky-200"; rBox.textContent = "⏳ Testing...";
-        callSingleTurnAI([{ role: "user", parts: [{ text: "Reply OK" }] }], "Reply only OK.", null, "CHAT", false, "Hi").then(function(r) {
-          rBox.className = r.isLocal ? "p-2.5 rounded-xl text-xs bg-amber-500/20 text-amber-200" : "p-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300";
-          rBox.textContent = r.isLocal ? "⚡ Cloud key not active yet." : ("✅ Connected via " + r.provider + "!");
-        }); return;
-      }
-      if (target.id === "voiceBtn") {
-        var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { showToast("🎙️ Voice not supported"); return; }
-        var recog = new SR(); recog.lang = "en-IN"; recog.onresult = function(e) { var pi = document.getElementById("promptInput"); if (pi) pi.value = (pi.value ? pi.value + " " : "") + e.results[0][0].transcript; }; recog.start(); showToast("🎙️ Listening...");
+      if (t.classList.contains("rem-att-btn")) { state.pendingAttachments.splice(parseInt(t.getAttribute("data-rem-att"), 10), 1); renderAttachmentStrip(); return; }
+      if (t.classList.contains("code-copy-btn")) { var c1 = state.codeStore[t.getAttribute("data-copy-code")]; if (c1 && copyTextSafe(c1.code)) showToast("Copied"); return; }
+      if (t.classList.contains("code-run-btn")) { openSandboxPreview(t.getAttribute("data-run-code")); return; }
+      if (t.classList.contains("zip-dl-btn")) { downloadZipArchive(state.codeStore[t.getAttribute("data-zip-key")]); return; }
+      if (t.id === "sandboxCloseBtn") { document.getElementById("sandboxFrame").srcdoc = ""; document.getElementById("sandboxModal").classList.add("hidden"); return; }
+      if (t.id === "sandboxViewportBtn") { state.sandboxMobileMode = !state.sandboxMobileMode; document.getElementById("sandboxFrame").style.width = state.sandboxMobileMode ? "375px" : "100%"; t.textContent = state.sandboxMobileMode ? "🖥️ Desktop" : "📱 Mobile"; return; }
+      if (t.id === "sandboxReloadBtn") { document.getElementById("sandboxErrorBanner").classList.add("hidden"); document.getElementById("sandboxFixBugBtn").classList.add("hidden"); document.getElementById("sandboxFrame").srcdoc = buildSandboxSrcdoc(state.lastSandboxCode); return; }
+      if (t.id === "sandboxFixBugBtn") { document.getElementById("sandboxModal").classList.add("hidden"); sendMessage("Fix this Live Preview error and return the complete fixed code:\n" + state.lastSandboxError + "\n\n" + state.lastSandboxCode.slice(0, 22000)); return; }
+      if (t.classList.contains("lex-letter-btn")) { state.lexFilterLetter = t.getAttribute("data-lex-letter") || "ALL"; renderLexiconModal(); return; }
+      if (t.classList.contains("rem-word-btn")) { var rw = t.getAttribute("data-rem-word"); if (rw && state.removedWords.indexOf(rw) === -1) { state.removedWords.push(rw); safeStore.set("ca_removed_words", JSON.stringify(state.removedWords)); renderLexiconModal(); } return; }
+      if (t.classList.contains("load-sess-btn")) { var sObj = state.sessions.find(function(x) { return x.id === t.getAttribute("data-load-sess"); }); if (sObj) { state.currentSessionId = sObj.id; state.messages = sObj.messages || []; toggleDrawer(false); renderChatMessages(); } return; }
+      if (t.classList.contains("del-sess-btn")) { state.sessions = state.sessions.filter(function(x) { return x.id !== t.getAttribute("data-del-sess"); }); safeStore.set("ca_sessions", JSON.stringify(state.sessions)); renderDrawerSessions(); return; }
+      if (t.id === "voiceBtn") {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { showToast("Voice not supported"); return; }
+        var recog = new SR(); recog.lang = "en-IN"; recog.onresult = function(e) { promptInp.value = (promptInp.value ? promptInp.value + " " : "") + e.results[0][0].transcript; updateSendButtonIcon(); }; recog.start(); showToast("Listening...");
       }
     });
 
-    document.getElementById("photoPickerInput").addEventListener("change", function(e) { handlePhotoSelect(e.target.files); e.target.value = ""; });
-    document.getElementById("videoPickerInput").addEventListener("change", function(e) { handleVideoSelect(e.target.files); e.target.value = ""; });
-    document.getElementById("lexSearchInput").addEventListener("input", renderLexiconModal);
-    document.getElementById("engineSelect").addEventListener("change", function(e) { state.engine = e.target.value; safeStore.set("ca_engine", state.engine); });
-    document.getElementById("langSelect").addEventListener("change", function(e) { state.lang = e.target.value; safeStore.set("ca_lang", state.lang); });
-
-    applyTheme(state.theme);
-    document.getElementById("engineSelect").value = state.engine;
-    document.getElementById("langSelect").value = state.lang;
-    syncUIState();
-
-    // Auto-detect Render Server Environment Variables on boot
+    syncUIState(); updateSendButtonIcon();
     fetch("/api/health").then(function(r) { return r.json(); }).then(function(d) {
       if (d && d.server_ai_ready) { state.serverAiReady = true; syncUIState(); }
     }).catch(function() {});
