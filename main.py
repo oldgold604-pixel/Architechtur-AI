@@ -1,4 +1,4 @@
-"""CodeArchitect AI — Production FastAPI Backend v2.1 (Safe Token Limits + Real Error Diagnostics)."""
+"""CodeArchitect AI — Production FastAPI Backend v2.2 (Auto-Discover Active Models for Gemini, Groq & OpenRouter)."""
 import os
 from pathlib import Path
 from typing import List, Optional
@@ -6,14 +6,14 @@ from typing import List, Optional
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
-app = FastAPI(title="CodeArchitect AI Studio", version="2.1.0")
+app = FastAPI(title="CodeArchitect AI Studio", version="2.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -46,7 +46,7 @@ def _extract_gemini_text(data: dict) -> tuple[str, str]:
     return text, finish
 
 
-def _contents_to_openai_messages(contents: List[dict], system_prompt: str, max_chars: int = 18000) -> List[dict]:
+def _contents_to_openai_messages(contents: List[dict], system_prompt: str, max_chars: int = 16000) -> List[dict]:
     msgs = [{"role": "system", "content": system_prompt}]
     for c in contents:
         role = "assistant" if c.get("role") == "model" else "user"
@@ -58,14 +58,34 @@ def _contents_to_openai_messages(contents: List[dict], system_prompt: str, max_c
     return msgs
 
 
+async def _discover_gemini_models(client: httpx.AsyncClient, api_key: str) -> List[str]:
+    try:
+        r = await client.get(f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}")
+        if r.status_code != 200:
+            return []
+        models = r.json().get("models") or []
+        valid = []
+        for m in models:
+            name = (m.get("name") or "").replace("models/", "")
+            methods = m.get("supportedGenerationMethods") or []
+            if "generateContent" in methods and "gemini" in name.lower() and "embedding" not in name.lower():
+                valid.append(name)
+        # Prefer flash models first for speed & free-tier quota
+        valid.sort(key=lambda x: (0 if "flash" in x.lower() else 1, x))
+        return valid[:5]
+    except Exception:
+        return []
+
+
 async def _call_gemini(client: httpx.AsyncClient, api_key: str, contents: List[dict], sys_prompt: str, errors: list) -> Optional[dict]:
-    models = [("gemini-2.5-flash", 8192), ("gemini-2.0-flash", 8192), ("gemini-1.5-flash", 8192)]
-    for model, max_out in models:
+    discovered = await _discover_gemini_models(client, api_key)
+    models = discovered or ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+    for model in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         payload = {
             "contents": contents,
             "systemInstruction": {"parts": [{"text": sys_prompt}]},
-            "generationConfig": {"temperature": 0.45, "maxOutputTokens": max_out},
+            "generationConfig": {"temperature": 0.45, "maxOutputTokens": 8192},
         }
         try:
             r = await client.post(url, json=payload)
@@ -80,10 +100,33 @@ async def _call_gemini(client: httpx.AsyncClient, api_key: str, contents: List[d
     return None
 
 
+async def _discover_groq_models(client: httpx.AsyncClient, api_key: str) -> List[str]:
+    try:
+        r = await client.get(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {api_key}"},
+        )
+        if r.status_code != 200:
+            return []
+        data = r.json().get("data") or []
+        skip = ("whisper", "tts", "guard", "embed", "playai", "distil-whisper")
+        valid = []
+        for m in data:
+            mid = m.get("id") or ""
+            if mid and not any(s in mid.lower() for s in skip):
+                valid.append(mid)
+        # Prefer llama / qwen / deepseek chat models
+        valid.sort(key=lambda x: (0 if "llama" in x.lower() else (1 if "qwen" in x.lower() else 2), x))
+        return valid[:4]
+    except Exception:
+        return []
+
+
 async def _call_groq(client: httpx.AsyncClient, api_key: str, contents: List[dict], sys_prompt: str, errors: list) -> Optional[dict]:
-    # Trim large file attachments to stay within Groq free-tier TPM limits
     msgs = _contents_to_openai_messages(contents, sys_prompt, max_chars=14000)
-    for model in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
+    discovered = await _discover_groq_models(client, api_key)
+    models = discovered or ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    for model in models:
         try:
             r = await client.post(
                 "https://api.groq.com/openai/v1/chat/completions",
@@ -104,13 +147,27 @@ async def _call_groq(client: httpx.AsyncClient, api_key: str, contents: List[dic
     return None
 
 
+async def _discover_openrouter_free_models(client: httpx.AsyncClient) -> List[str]:
+    try:
+        r = await client.get("https://openrouter.ai/api/v1/models")
+        if r.status_code != 200:
+            return []
+        data = r.json().get("data") or []
+        free_models = [m.get("id") for m in data if (m.get("id") or "").endswith(":free")]
+        return free_models[:4]
+    except Exception:
+        return []
+
+
 async def _call_openrouter(client: httpx.AsyncClient, api_key: str, contents: List[dict], sys_prompt: str, engine: str, errors: list) -> Optional[dict]:
-    models = (
-        ["anthropic/claude-sonnet-4", "deepseek/deepseek-chat", "openrouter/auto"]
-        if engine == "claude"
-        else ["deepseek/deepseek-chat", "meta-llama/llama-3.3-70b-instruct:free", "openrouter/auto"]
-    )
-    msgs = _contents_to_openai_messages(contents, sys_prompt, max_chars=24000)
+    free_models = await _discover_openrouter_free_models(client)
+    models = ["openrouter/free"] + free_models
+    if engine == "claude":
+        models = ["anthropic/claude-sonnet-4"] + models
+    elif engine == "deepseek":
+        models = ["deepseek/deepseek-chat"] + models
+
+    msgs = _contents_to_openai_messages(contents, sys_prompt, max_chars=20000)
     for model in models:
         try:
             r = await client.post(
