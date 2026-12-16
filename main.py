@@ -1,4 +1,4 @@
-"""CodeArchitect AI — Production FastAPI Backend v2.2 (Auto-Discover Active Models for Gemini, Groq & OpenRouter)."""
+"""CodeArchitect AI — Production FastAPI Backend v2.3 (Auto-Discover Models + Gemini BLOCK_NONE Safety Settings)."""
 import os
 from pathlib import Path
 from typing import List, Optional
@@ -13,7 +13,7 @@ from pydantic import BaseModel
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
-app = FastAPI(title="CodeArchitect AI Studio", version="2.2.0")
+app = FastAPI(title="CodeArchitect AI Studio", version="2.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,6 +21,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+GEMINI_SAFETY_SETTINGS = [
+    {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+    {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
+    {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
+    {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"},
+]
 
 
 class ChatRequest(BaseModel):
@@ -70,7 +77,6 @@ async def _discover_gemini_models(client: httpx.AsyncClient, api_key: str) -> Li
             methods = m.get("supportedGenerationMethods") or []
             if "generateContent" in methods and "gemini" in name.lower() and "embedding" not in name.lower():
                 valid.append(name)
-        # Prefer flash models first for speed & free-tier quota
         valid.sort(key=lambda x: (0 if "flash" in x.lower() else 1, x))
         return valid[:5]
     except Exception:
@@ -85,6 +91,7 @@ async def _call_gemini(client: httpx.AsyncClient, api_key: str, contents: List[d
         payload = {
             "contents": contents,
             "systemInstruction": {"parts": [{"text": sys_prompt}]},
+            "safetySettings": GEMINI_SAFETY_SETTINGS,
             "generationConfig": {"temperature": 0.45, "maxOutputTokens": 8192},
         }
         try:
@@ -115,7 +122,6 @@ async def _discover_groq_models(client: httpx.AsyncClient, api_key: str) -> List
             mid = m.get("id") or ""
             if mid and not any(s in mid.lower() for s in skip):
                 valid.append(mid)
-        # Prefer llama / qwen / deepseek chat models
         valid.sort(key=lambda x: (0 if "llama" in x.lower() else (1 if "qwen" in x.lower() else 2), x))
         return valid[:4]
     except Exception:
