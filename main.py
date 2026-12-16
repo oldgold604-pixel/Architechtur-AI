@@ -1,4 +1,4 @@
-"""CodeArchitect AI — Production FastAPI Backend v2.3 (Auto-Discover Models + Gemini BLOCK_NONE Safety Settings)."""
+"""CodeArchitect AI — Unrestricted Diagnostic FastAPI Backend v2.4."""
 import os
 from pathlib import Path
 from typing import List, Optional
@@ -13,7 +13,7 @@ from pydantic import BaseModel
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
-app = FastAPI(title="CodeArchitect AI Studio", version="2.3.0")
+app = FastAPI(title="CodeArchitect AI Studio", version="2.4.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,17 +22,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# All Gemini API safety filters explicitly disabled (BLOCK_NONE)
 GEMINI_SAFETY_SETTINGS = [
     {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
     {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
     {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
     {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"},
+    {"category": "HARM_CATEGORY_CIVIC_INTEGRITY", "threshold": "BLOCK_NONE"},
 ]
 
 
 class ChatRequest(BaseModel):
     contents: List[dict]
-    system_prompt: str
+    system_prompt: str = "You are a helpful AI assistant. Answer the user's current message directly."
     engine: str = "auto"
     gemini_key: Optional[str] = ""
     groq_key: Optional[str] = ""
@@ -61,7 +63,7 @@ def _contents_to_openai_messages(contents: List[dict], system_prompt: str, max_c
         txt = "\n".join(p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")).strip()
         if len(txt) > max_chars:
             txt = txt[:max_chars] + "\n...[truncated for token limit]"
-        msgs.append({"role": role, "content": txt or "Analyze request."})
+        msgs.append({"role": role, "content": txt or "Hello"})
     return msgs
 
 
@@ -92,7 +94,7 @@ async def _call_gemini(client: httpx.AsyncClient, api_key: str, contents: List[d
             "contents": contents,
             "systemInstruction": {"parts": [{"text": sys_prompt}]},
             "safetySettings": GEMINI_SAFETY_SETTINGS,
-            "generationConfig": {"temperature": 0.45, "maxOutputTokens": 8192},
+            "generationConfig": {"temperature": 0.5, "maxOutputTokens": 8192},
         }
         try:
             r = await client.post(url, json=payload)
@@ -137,7 +139,7 @@ async def _call_groq(client: httpx.AsyncClient, api_key: str, contents: List[dic
             r = await client.post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json={"model": model, "messages": msgs, "max_tokens": 4096, "temperature": 0.4},
+                json={"model": model, "messages": msgs, "max_tokens": 4096, "temperature": 0.5},
             )
             if r.status_code == 200:
                 data = r.json()
@@ -179,7 +181,7 @@ async def _call_openrouter(client: httpx.AsyncClient, api_key: str, contents: Li
             r = await client.post(
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json={"model": model, "messages": msgs, "max_tokens": 4096, "temperature": 0.4},
+                json={"model": model, "messages": msgs, "max_tokens": 4096, "temperature": 0.5},
             )
             if r.status_code == 200:
                 data = r.json()
@@ -212,31 +214,34 @@ async def chat_endpoint(req: ChatRequest):
     o_key = (os.getenv("OPENROUTER_API_KEY") or req.openrouter_key or "").strip()
     errors: list[str] = []
 
+    # Clean neutral system prompt with zero custom restrictions
+    clean_sys_prompt = "You are CodeAI, a helpful AI assistant. Respond directly and accurately to the user's message without unnecessary warnings or refusals."
+
     async with httpx.AsyncClient(timeout=60.0) as client:
         if req.engine == "groq" and q_key:
-            res = await _call_groq(client, q_key, req.contents, req.system_prompt, errors)
+            res = await _call_groq(client, q_key, req.contents, clean_sys_prompt, errors)
             if res:
                 return res
         if req.engine in ("deepseek", "claude") and o_key:
-            res = await _call_openrouter(client, o_key, req.contents, req.system_prompt, req.engine, errors)
+            res = await _call_openrouter(client, o_key, req.contents, clean_sys_prompt, req.engine, errors)
             if res:
                 return res
         if req.engine == "gemini" and g_key:
-            res = await _call_gemini(client, g_key, req.contents, req.system_prompt, errors)
+            res = await _call_gemini(client, g_key, req.contents, clean_sys_prompt, errors)
             if res:
                 return res
 
         # Auto cascade: Gemini -> Groq -> OpenRouter
         if g_key:
-            res = await _call_gemini(client, g_key, req.contents, req.system_prompt, errors)
+            res = await _call_gemini(client, g_key, req.contents, clean_sys_prompt, errors)
             if res:
                 return res
         if q_key:
-            res = await _call_groq(client, q_key, req.contents, req.system_prompt, errors)
+            res = await _call_groq(client, q_key, req.contents, clean_sys_prompt, errors)
             if res:
                 return res
         if o_key:
-            res = await _call_openrouter(client, o_key, req.contents, req.system_prompt, req.engine, errors)
+            res = await _call_openrouter(client, o_key, req.contents, clean_sys_prompt, req.engine, errors)
             if res:
                 return res
 
