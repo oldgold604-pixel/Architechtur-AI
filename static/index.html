@@ -55,7 +55,6 @@
     }
     .composer-pill:focus-within { border-color: #D1D5DB; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09); }
 
-    /* Bottom Sheet (+ Menu) */
     #plusSheet {
       border-radius: 28px 28px 0 0;
       box-shadow: 0 -8px 36px rgba(0, 0, 0, 0.16);
@@ -126,7 +125,7 @@
     <div class="max-w-3xl mx-auto min-h-full flex flex-col">
       <section id="welcomeScreen" class="flex-1 flex flex-col items-center justify-center py-24 text-center">
         <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">What can I help with?</h1>
-        <p class="text-xs text-neutral-400 mt-2">CodeArchitect AI • Crafted by Shaikh Shahbaz</p>
+        <p class="text-xs text-neutral-400 mt-2">CodeArchitect AI v3.0 • Smart 7-Engine Coding Router</p>
       </section>
       <div id="chatMessages" class="space-y-6 py-4"></div>
     </div>
@@ -135,7 +134,6 @@
   <!-- Bottom Floating Pill Dock -->
   <footer id="bottomDock">
     <div class="max-w-3xl mx-auto space-y-1.5">
-      <!-- Active Mode Chip + Attached Files/Photos Strip -->
       <div id="activeModeBar" class="hidden flex items-center gap-2 px-1">
         <span id="activeModeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
           <span id="activeModeText"></span>
@@ -144,7 +142,6 @@
       </div>
       <div id="mediaPreviewStrip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 px-1"></div>
 
-      <!-- Composer Pill -->
       <div class="composer-pill">
         <button type="button" id="plusMenuBtn" class="w-9 h-9 rounded-full flex items-center justify-center text-neutral-700 hover:bg-neutral-100 shrink-0 cursor-pointer" title="Add Files & Tools">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -173,7 +170,7 @@
     </div>
   </footer>
 
-  <!-- Bottom Sheet (+ Tools & File Upload Menu — Exact Screenshot Style) -->
+  <!-- Bottom Sheet (+ Tools & File Upload Menu) -->
   <div id="plusSheetBackdrop" class="hidden fixed inset-0 z-50 bg-black/40"></div>
   <div id="plusSheet" class="fixed left-0 right-0 bottom-0 z-[60] bg-white max-h-[82dvh] flex flex-col max-w-2xl mx-auto">
     <div class="pt-3 pb-2 flex justify-center">
@@ -181,7 +178,6 @@
     </div>
 
     <div class="overflow-y-auto px-4 pb-6 space-y-4">
-      <!-- Top Horizontal Rounded Cards: Photos, Camera, Files, Notebook, Map -->
       <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1">
         <label for="photoPickerInput" class="sheet-card">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
@@ -209,8 +205,12 @@
         </button>
       </div>
 
-      <!-- Vertical Feature List -->
       <div class="space-y-0.5">
+        <button type="button" data-mode="canvas" class="mode-select-btn sheet-row">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600 shrink-0"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <div><div class="text-[15px] font-medium text-neutral-900">Canvas (Pro Coding)</div><div class="text-xs text-neutral-500">Full-stack apps, MQL5 EAs, scripts &amp; slides</div></div>
+        </button>
+
         <button type="button" data-mode="create_image" class="mode-select-btn sheet-row">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
           <div><div class="text-[15px] font-medium text-neutral-900">Create images</div><div class="text-xs text-neutral-500">Visualise and edit</div></div>
@@ -226,11 +226,6 @@
           <div><div class="text-[15px] font-medium text-neutral-900">Create music</div><div class="text-xs text-neutral-500">Make audio tracks</div></div>
         </button>
 
-        <button type="button" data-mode="canvas" class="mode-select-btn sheet-row">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-          <div><div class="text-[15px] font-medium text-neutral-900">Canvas</div><div class="text-xs text-neutral-500">Code, write or make slides</div></div>
-        </button>
-
         <button type="button" data-mode="deep_research" class="mode-select-btn sheet-row">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <div><div class="text-[15px] font-medium text-neutral-900">Deep Research</div><div class="text-xs text-neutral-500">Get detailed reports</div></div>
@@ -241,7 +236,6 @@
           <div><div class="text-[15px] font-medium text-neutral-900">Guided Learning</div><div class="text-xs text-neutral-500">Get step-by-step help</div></div>
         </button>
 
-        <!-- Personal Intelligence Toggle Row -->
         <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl">
           <div class="flex items-center gap-3.5">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-800 shrink-0"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -288,7 +282,7 @@
       </button>
       <button type="button" id="drawerModelsBtn" class="drawer-nav-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-        <span>AI Models</span>
+        <span>AI Models (7 Engines)</span>
       </button>
       <button type="button" id="drawerSandboxBtn" class="drawer-nav-item">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -308,23 +302,26 @@
     </div>
   </aside>
 
-  <!-- Settings Modal -->
+  <!-- Settings & 7-Engine AI Models Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-[65] bg-black/40 flex items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[88dvh] rounded-2xl bg-white border border-neutral-200 flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-neutral-100 flex items-center justify-between">
-        <h3 class="font-semibold text-base text-neutral-900">Settings &amp; AI Models</h3>
+        <h3 class="font-semibold text-base text-neutral-900">AI Models &amp; API Settings</h3>
         <button type="button" id="closeSettingsBtn" class="w-8 h-8 rounded-full hover:bg-neutral-100 text-neutral-600 text-sm">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4 text-sm">
-        <div id="serverStatusBanner" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">Checking Render server...</div>
+        <div id="serverStatusBanner" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs leading-relaxed">Checking Render server...</div>
         <div>
-          <label class="block text-xs font-semibold text-neutral-600 mb-1.5">AI Model Engine</label>
+          <label class="block text-xs font-semibold text-neutral-600 mb-1.5">Active AI Engine</label>
           <select id="engineSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50 text-sm outline-none">
-            <option value="auto">Auto (Gemini → Groq → OpenRouter)</option>
-            <option value="gemini">Gemini 2.5 Flash</option>
-            <option value="groq">Groq Fast (Llama 3.3 70B)</option>
-            <option value="deepseek">DeepSeek (OpenRouter)</option>
-            <option value="claude">Claude Sonnet 4 (OpenRouter)</option>
+            <option value="auto">Auto (Smart Coding Router)</option>
+            <option value="mistral">Mistral Codestral (Free Coding)</option>
+            <option value="nvidia">NVIDIA NIM (Qwen3-Coder 480B)</option>
+            <option value="deepseek">DeepSeek Direct (V4 / Reasoner)</option>
+            <option value="claude">Claude Direct (Sonnet 4)</option>
+            <option value="gemini">Gemini Flash (Multimodal)</option>
+            <option value="groq">Groq Fast (Llama 3.3)</option>
+            <option value="openrouter">OpenRouter (Free / Auto)</option>
           </select>
         </div>
         <div>
@@ -334,7 +331,11 @@
           </select>
         </div>
         <div class="pt-2 border-t border-neutral-100 space-y-2.5">
-          <div class="text-xs font-semibold text-neutral-500">Optional Backup Keys</div>
+          <div class="text-xs font-semibold text-neutral-500">Optional Client Backup Keys (Render Env Vars are used first)</div>
+          <input id="cfgMistralKey" type="password" placeholder="Mistral / Codestral Key (MISTRAL_API_KEY)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
+          <input id="cfgNvidiaKey" type="password" placeholder="NVIDIA NIM Key (nvapi-...)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
+          <input id="cfgDeepseekKey" type="password" placeholder="DeepSeek Direct Key (sk-...)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
+          <input id="cfgAnthropicKey" type="password" placeholder="Anthropic Claude Key (sk-ant-...)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
           <input id="cfgGeminiKey" type="password" placeholder="Gemini API Key (AIzaSy...)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
           <input id="cfgGroqKey" type="password" placeholder="Groq API Key (gsk_...)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
           <input id="cfgOpenRouterKey" type="password" placeholder="OpenRouter Key (sk-or-v1-...)" class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-neutral-50 font-mono-code text-xs outline-none" />
@@ -404,7 +405,7 @@
       create_image: "🎨 Create images",
       create_video: "🎬 Create videos",
       create_music: "🎵 Create music",
-      canvas: "🧩 Canvas",
+      canvas: "🧩 Canvas (Pro Coding)",
       deep_research: "🔬 Deep Research",
       guided_learning: "📖 Guided Learning",
       map: "🗺️ Map & Places"
@@ -415,12 +416,17 @@
       lang: safeStore.get("ca_lang") || "Hinglish",
       personalIntel: safeStore.get("ca_personal_intel") !== "false",
       activeMode: null,
+      mistralKey: safeStore.get("ca_mistral_key") || "",
+      nvidiaKey: safeStore.get("ca_nvidia_key") || "",
+      deepseekKey: safeStore.get("ca_deepseek_key") || "",
+      anthropicKey: safeStore.get("ca_anthropic_key") || "",
       geminiKey: safeStore.get("ca_gemini_key") || "",
       groqKey: safeStore.get("ca_groq_key") || "",
       openRouterKey: safeStore.get("ca_openrouter_key") || "",
       serverAiReady: false,
+      activeProviders: [],
       removedWords: [], sessions: [], currentSessionId: null, messages: [],
-      pendingAttachments: [], // { kind: 'image'|'pdf'|'text', name, thumbUrl, mimeType, base64, textContent }
+      pendingAttachments: [],
       codeStore: {}, lastSandboxCode: "", lastSandboxError: "", sandboxMobileMode: false, lexFilterLetter: "ALL", activeController: null
     };
     try { var rS = JSON.parse(safeStore.get("ca_removed_words") || "[]"); if (Array.isArray(rS)) state.removedWords = rS; } catch (e) {}
@@ -458,7 +464,7 @@
         bar.classList.remove("hidden");
         if (state.activeMode === "create_image") inp.placeholder = "Describe the image to create...";
         else if (state.activeMode === "create_music") inp.placeholder = "Describe the music track / mood...";
-        else if (state.activeMode === "canvas") inp.placeholder = "What code, app, or slides should we build?";
+        else if (state.activeMode === "canvas") inp.placeholder = "What app, MQL5 bot, or code should we build?";
         else if (state.activeMode === "deep_research") inp.placeholder = "Enter topic for deep research report...";
         else if (state.activeMode === "guided_learning") inp.placeholder = "What do you want to learn step-by-step?";
         else inp.placeholder = "Ask CodeAI";
@@ -478,7 +484,16 @@
     }
 
     function syncUIState() {
-      var map = { auto: "CodeAI Pro", gemini: "Gemini 2.5", groq: "Groq Fast", deepseek: "DeepSeek", claude: "Claude 4" };
+      var map = {
+        auto: "CodeAI Pro",
+        mistral: "Codestral",
+        nvidia: "Qwen3 Coder",
+        deepseek: "DeepSeek V4",
+        claude: "Claude Sonnet",
+        gemini: "Gemini Flash",
+        groq: "Groq Fast",
+        openrouter: "OpenRouter"
+      };
       document.getElementById("modelPillLabel").textContent = map[state.engine] || "CodeAI Pro";
       var tBtn = document.getElementById("personalIntelToggle");
       if (tBtn) {
@@ -488,8 +503,13 @@
       }
       var sb = document.getElementById("serverStatusBanner");
       if (sb) {
-        sb.className = state.serverAiReady ? "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs" : "p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs";
-        sb.textContent = state.serverAiReady ? "🟢 Connected to Render Cloud AI Server." : "Add API keys in Render Environment Variables or below.";
+        if (state.serverAiReady) {
+          sb.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs leading-relaxed";
+          sb.textContent = "🟢 Active on Render Server: " + (state.activeProviders.join(", ") || "Cloud AI Ready");
+        } else {
+          sb.className = "p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed";
+          sb.textContent = "Add MISTRAL_API_KEY, NVIDIA_API_KEY, GEMINI_API_KEY, or GROQ_API_KEY in Render Environment Variables or below.";
+        }
       }
     }
 
@@ -557,26 +577,35 @@
     }
 
     function buildSystemPrompt(mode) {
-      var base = "You are CodeAI (CodeArchitect AI), a clean, intelligent, helpful assistant crafted by SHAIKH SHAHBAZ. Respond in " + state.lang + ". ";
+      var base = "You are CodeAI (CodeArchitect AI), a Principal Software Architect and elite coding assistant crafted by SHAIKH SHAHBAZ. Respond in " + state.lang + ". ";
       if (state.personalIntel) base += "Use helpful context from earlier turns in this conversation to personalise answers. ";
       if (mode === "create_image") return "You are an expert AI image prompt engineer. Convert the user's request into one vivid, detailed English image generation prompt (max 35 words, no quotes, no markdown, no extra explanation).";
       if (mode === "create_video") return base + "Create a detailed scene-by-scene video production storyboard, visual cues, voiceover script, and camera directions.";
       if (mode === "create_music") return base + "Build a complete, playable single-file HTML5 Web Audio API Synthesizer / Beat Maker app (```html:music_track.html) that plays the requested music track/melody with Play/Stop and tempo controls, plus lyrics if requested.";
-      if (mode === "canvas") return base + "Output one complete, self-contained, production-ready runnable code file using ```html:index.html (or appropriate language). Never truncate, never use TODO placeholders, never use alert() or confirm().";
+      if (mode === "canvas") return base + "Output one complete, self-contained, production-ready runnable code file using ```html:index.html (or appropriate language like ```python:main.py or ```mql5:ExpertAdvisor.mq5). Never truncate, never use TODO placeholders, never use alert() or confirm().";
       if (mode === "deep_research") return base + "Write a comprehensive, structured Deep Research report with Executive Summary, Key Findings, Data/Comparison Table, Risks, and Actionable Recommendations.";
       if (mode === "guided_learning") return base + "Act as a patient, interactive step-by-step tutor. Explain one clear concept at a time with concrete examples and end with a quick check question.";
       if (mode === "map") return base + "Act as a local travel and places guide for India/worldwide. Give concrete distances, routes, timings, and practical tips.";
-      return base + "Reply clearly, directly, and helpfully like ChatGPT. If the user asks for code or uploads code/files, analyze them thoroughly and provide complete runnable solutions.";
+      return base + "Reply clearly, directly, and helpfully like ChatGPT. When writing code, output clean, complete, production-ready code blocks with filename headers like ```html:index.html or ```python:app.py.";
     }
 
-    async function callSingleTurnAI(contents, sysPrompt, signal) {
+    async function callSingleTurnAI(contents, sysPrompt, signal, mode) {
       try {
         var res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: contents, system_prompt: sysPrompt, engine: state.engine,
-            gemini_key: state.geminiKey, groq_key: state.groqKey, openrouter_key: state.openRouterKey
+            contents: contents,
+            system_prompt: sysPrompt,
+            engine: state.engine,
+            mode: mode || "",
+            mistral_key: state.mistralKey,
+            nvidia_key: state.nvidiaKey,
+            deepseek_key: state.deepseekKey,
+            anthropic_key: state.anthropicKey,
+            gemini_key: state.geminiKey,
+            groq_key: state.groqKey,
+            openrouter_key: state.openRouterKey
           }),
           signal: signal
         });
@@ -662,7 +691,7 @@
       try {
         if (currentMode === "create_image") {
           var sysImg = buildSystemPrompt("create_image");
-          var imgPromptRes = await callSingleTurnAI([{ role: "user", parts: [{ text: rawText || "A futuristic minimalist studio" }] }], sysImg, controller.signal);
+          var imgPromptRes = await callSingleTurnAI([{ role: "user", parts: [{ text: rawText || "A futuristic minimalist studio" }] }], sysImg, controller.signal, currentMode);
           var cleanPrompt = (imgPromptRes.text || rawText).replace(/["\n]/g, " ").trim().slice(0, 260);
           var seed = Math.floor(Math.random() * 999999);
           var imgUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(cleanPrompt) + "?width=1024&height=1024&nologo=true&seed=" + seed;
@@ -672,12 +701,12 @@
         }
 
         var sysPrompt = buildSystemPrompt(currentMode);
-        var first = await callSingleTurnAI(buildHistoryContents(), sysPrompt, controller.signal);
+        var first = await callSingleTurnAI(buildHistoryContents(), sysPrompt, controller.signal, currentMode);
         var fullText = first.text || "", finish = first.finishReason || "STOP", pass = 0;
         while (!first.isLocal && finish === "MAX_TOKENS" && pass < 2) {
           pass++;
           var nextC = buildHistoryContents().concat([{ role: "model", parts: [{ text: fullText.slice(-14000) }] }, { role: "user", parts: [{ text: "Continue cleanly without repeating earlier lines." }] }]);
-          var ch = await callSingleTurnAI(nextC, sysPrompt, controller.signal);
+          var ch = await callSingleTurnAI(nextC, sysPrompt, controller.signal, currentMode);
           if (!ch.text || ch.isLocal) break;
           fullText += "\n" + ch.text; finish = ch.finishReason || "STOP";
         }
@@ -850,6 +879,10 @@
     function openSettingsModal() {
       document.getElementById("engineSelect").value = state.engine;
       document.getElementById("langSelect").value = state.lang;
+      document.getElementById("cfgMistralKey").value = state.mistralKey;
+      document.getElementById("cfgNvidiaKey").value = state.nvidiaKey;
+      document.getElementById("cfgDeepseekKey").value = state.deepseekKey;
+      document.getElementById("cfgAnthropicKey").value = state.anthropicKey;
       document.getElementById("cfgGeminiKey").value = state.geminiKey;
       document.getElementById("cfgGroqKey").value = state.groqKey;
       document.getElementById("cfgOpenRouterKey").value = state.openRouterKey;
@@ -904,9 +937,20 @@
       if (t.id === "drawerSearchToggleBtn") { var sb = document.getElementById("drawerSearchBox"); sb.classList.toggle("hidden"); if (!sb.classList.contains("hidden")) document.getElementById("chatSearchInput").focus(); return; }
       if (t.id === "drawerSandboxBtn") { toggleDrawer(false); if (state.lastSandboxCode) { document.getElementById("sandboxModal").classList.remove("hidden"); document.getElementById("sandboxFrame").srcdoc = buildSandboxSrcdoc(state.lastSandboxCode); } else { showToast("Run any code block to open Sandbox"); } return; }
       if (t.id === "saveSettingsBtn") {
-        state.engine = document.getElementById("engineSelect").value; state.lang = document.getElementById("langSelect").value;
-        state.geminiKey = document.getElementById("cfgGeminiKey").value.trim(); state.groqKey = document.getElementById("cfgGroqKey").value.trim(); state.openRouterKey = document.getElementById("cfgOpenRouterKey").value.trim();
-        safeStore.set("ca_engine", state.engine); safeStore.set("ca_lang", state.lang); safeStore.set("ca_gemini_key", state.geminiKey); safeStore.set("ca_groq_key", state.groqKey); safeStore.set("ca_openrouter_key", state.openRouterKey);
+        state.engine = document.getElementById("engineSelect").value;
+        state.lang = document.getElementById("langSelect").value;
+        state.mistralKey = document.getElementById("cfgMistralKey").value.trim();
+        state.nvidiaKey = document.getElementById("cfgNvidiaKey").value.trim();
+        state.deepseekKey = document.getElementById("cfgDeepseekKey").value.trim();
+        state.anthropicKey = document.getElementById("cfgAnthropicKey").value.trim();
+        state.geminiKey = document.getElementById("cfgGeminiKey").value.trim();
+        state.groqKey = document.getElementById("cfgGroqKey").value.trim();
+        state.openRouterKey = document.getElementById("cfgOpenRouterKey").value.trim();
+        safeStore.set("ca_engine", state.engine); safeStore.set("ca_lang", state.lang);
+        safeStore.set("ca_mistral_key", state.mistralKey); safeStore.set("ca_nvidia_key", state.nvidiaKey);
+        safeStore.set("ca_deepseek_key", state.deepseekKey); safeStore.set("ca_anthropic_key", state.anthropicKey);
+        safeStore.set("ca_gemini_key", state.geminiKey); safeStore.set("ca_groq_key", state.groqKey);
+        safeStore.set("ca_openrouter_key", state.openRouterKey);
         syncUIState(); document.getElementById("settingsModal").classList.add("hidden"); showToast("Settings Saved"); return;
       }
       if (t.classList.contains("rem-att-btn")) { state.pendingAttachments.splice(parseInt(t.getAttribute("data-rem-att"), 10), 1); renderAttachmentStrip(); return; }
@@ -929,7 +973,11 @@
 
     syncUIState(); updateSendButtonIcon();
     fetch("/api/health").then(function(r) { return r.json(); }).then(function(d) {
-      if (d && d.server_ai_ready) { state.serverAiReady = true; syncUIState(); }
+      if (d && d.server_ai_ready) {
+        state.serverAiReady = true;
+        state.activeProviders = d.active_providers || [];
+        syncUIState();
+      }
     }).catch(function() {});
   </script>
 </body>
